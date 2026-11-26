@@ -1,0 +1,126 @@
+// Logica dello storico: ultima volta, proposta, record, grafici.
+import { settimanaISO } from './formati.js';
+
+const finiti = (allenamenti) =>
+  allenamenti.filter(a => a.stato === 'finito').sort((a, b) => (a.inizio < b.inizio ? -1 : a.inizio > b.inizio ? 1 : 0));
+
+const serieFatte = (e) => e.serie.filter(s => s.fatta).map(s => ({ kg: s.kg ?? 0, rip: s.rip ?? 0 }));
+
+// Tutte le sessioni (in ordine cronologico) in cui l'esercizio ha almeno una serie fatta.
+function sessioni(allenamenti, chiave) {
+  const out = [];
+  for (const a of finiti(allenamenti)) {
+    for (const e of a.esercizi) {
+      if (e.chiave !== chiave) continue;
+      const serie = serieFatte(e);
+      if (serie.length) out.push({ data: a.inizio, serie, target: e.target, attrezzo: e.attrezzo, nome: e.nome });
+    }
+  }
+  return out;
+}
+
+export function ultimaVolta(allenamenti, chiave) {
+  const s = sessioni(allenamenti, chiave);
+  if (!s.length) return null;
+  const { data, serie, target } = s.at(-1);
+  return { data, serie, target };
+}
+
+export function proposta(ultima, es) {
+  const n = es.serie;
+  const corpo = es.attrezzo === 'corpo';
+  if (!ultima || !ultima.serie.length) {
+    return { serie: Array.from({ length: n }, () => ({ kg: corpo ? 0 : null, rip: es.ripetizioni })), salita: false };
+  }
+  const salita = !corpo && ultima.serie.length >= n && ultima.serie.slice(0, n).every(s => s.rip >= es.ripetizioni);
+  const serie = Array.from({ length: n }, (_, i) => {
+    const base = (ultima.serie[i] ?? ultima.serie.at(-1)).kg;
+    return { kg: Math.round((base + (salita ? es.salto : 0)) * 100) / 100, rip: es.ripetizioni };
+  });
+  return { serie, salita };
+}
+
+export function record(allenamenti, chiave, attrezzo) {
+  let best = null;
+  for (const ses of sessioni(allenamenti, chiave)) {
+    for (const s of ses.serie) {
+      if (s.rip < 1) continue;
+      const meglio = !best ||
+        (attrezzo === 'corpo'
+          ? s.rip > best.rip || (s.rip === best.rip && s.kg > best.kg)
+          : s.kg > best.kg || (s.kg === best.kg && s.rip > best.rip));
+      if (meglio) best = { kg: s.kg, rip: s.rip, data: ses.data };
+    }
+  }
+  return best;
+}
+
+export function epley(kg, rip) {
+  return kg * (1 + rip / 30);
+}
+
+const METRICHE = {
+  carico: (serie) => Math.max(...serie.map(s => s.kg)),
+  volume: (serie) => serie.reduce((t, s) => t + s.kg * s.rip, 0),
+  massimale: (serie) => Math.max(...serie.map(s => epley(s.kg, s.rip))),
+  ripetizioni: (serie) => Math.max(...serie.map(s => s.rip)),
+};
+// come si combinano più sessioni nella stessa settimana
+const COMBINA = { carico: Math.max, volume: (a, b) => a + b, massimale: Math.max, ripetizioni: Math.max };
+
+export function serieSettimanale(allenamenti, chiave, metrica) {
+  const f = METRICHE[metrica], c = COMBINA[metrica];
+  const mappa = new Map();
+  for (const ses of sessioni(allenamenti, chiave)) {
+    const w = settimanaISO(ses.data);
+    const v = f(ses.serie);
+    mappa.set(w, mappa.has(w) ? c(mappa.get(w), v) : v);
+  }
+  return [...mappa].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([settimana, valore]) => ({ settimana, valore: Math.round(valore * 100) / 100 }));
+}
+
+// Differenza di carico massimo tra l'ultima settimana e la prima disponibile nelle ultime `settimane`.
+export function variazione(allenamenti, chiave, settimane = 4) {
+  const ses = sessioni(allenamenti, chiave);
+  if (ses.length < 2) return null;
+  const ultima = new Date(ses.at(-1).data);
+  const limite = new Date(ultima); limite.setDate(limite.getDate() - settimane * 7);
+  const punti = serieSettimanale(ses.filter(s => new Date(s.data) > limite).map(s => ({
+    stato: 'finito', inizio: s.data, esercizi: [{ chiave, serie: s.serie.map(x => ({ ...x, fatta: true })) }],
+  })), chiave, 'carico');
+  if (punti.length < 2) return null;
+  return Math.round((punti.at(-1).valore - punti[0].valore) * 100) / 100;
+}
+
+export function elencoEsercizi(allenamenti) {
+  const chiavi = new Set();
+  for (const a of allenamenti) for (const e of a.esercizi) chiavi.add(e.chiave);
+  const out = [];
+  for (const chiave of chiavi) {
+    const ses = sessioni(allenamenti, chiave);
+    if (!ses.length) continue;
+    const ult = ses.at(-1), prec = ses.at(-2);
+    const corpo = ult.attrezzo === 'corpo';
+    const misura = (x) => corpo ? Math.max(...x.serie.map(s => s.rip)) : Math.max(...x.serie.map(s => s.kg));
+    const tendenza = !prec ? 'uguale' : misura(ult) > misura(prec) ? 'su' : misura(ult) < misura(prec) ? 'giu' : 'uguale';
+    out.push({ chiave, nome: ult.nome, attrezzo: ult.attrezzo, ultimoKg: Math.max(...ult.serie.map(s => s.kg)), data: ult.data, tendenza });
+  }
+  return out.sort((a, b) => (a.data < b.data ? 1 : a.data > b.data ? -1 : 0));
+}
+
+export function giornoProposto(scheda, allenamenti) {
+  const ids = scheda.giorni.map(g => g.id);
+  if (!ids.length) return null;
+  const fatti = finiti(allenamenti).filter(a => ids.includes(a.giornoId));
+  if (!fatti.length) return ids[0];
+  const i = ids.indexOf(fatti.at(-1).giornoId);
+  return ids[(i + 1) % ids.length];
+}
+
+export function settimanaScheda(scheda, oggi = new Date()) {
+  if (!scheda.settimane || !scheda.attivataIl) return null;
+  const [y, m, d] = scheda.attivataIl.slice(0, 10).split('-').map(Number);
+  const inizio = new Date(y, m - 1, d);
+  const giorni = Math.floor((new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate()) - inizio) / 864e5);
+  return Math.min(scheda.settimane, Math.max(1, Math.floor(giorni / 7) + 1));
+}
