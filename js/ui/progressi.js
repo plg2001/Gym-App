@@ -2,7 +2,7 @@
 import { h, svg, icona, vai, conferma, avviso } from './dom.js';
 import * as db from '../db.js';
 import { stato } from '../stato.js';
-import { elencoEsercizi, record, epley, serieSettimanale, variazione } from '../logica/storico.js';
+import { progressiPerScheda, record, epley, serieSettimanale, variazione } from '../logica/storico.js';
 import { fmtKg, settimanaISO } from '../logica/formati.js';
 import { svgCarico } from '../viz/carico.js';
 import { svgGrafico } from '../viz/grafico.js';
@@ -17,42 +17,59 @@ const quando = (iso) => {
 };
 const FRECCE = { su: ['▲', 'su', 'in salita'], giu: ['▼', 'giu', 'in calo'], uguale: ['=', '', 'stabile'] };
 
+let schedaScelta = null;   // "id@versione" della scheda mostrata in Progressi
+
+function rigaEsercizio(e) {
+  if (e.ultimoKg === undefined) {
+    return h('div', { class: 'voce prog-riga vuota' },
+      h('span', { class: 'cresci' }, h('span', { class: 'es-nome', style: { display: 'block' } }, e.nome), h('span', { class: 't-s' }, 'Ancora da fare')));
+  }
+  const [simbolo, classe, testo] = FRECCE[e.tendenza];
+  return h('a', { class: 'voce voce-link prog-riga', href: '#/progressi/' + encodeURIComponent(e.chiave) },
+    h('span', { class: 'cresci' }, h('span', { class: 'es-nome', style: { display: 'block' } }, e.nome), h('span', { class: 't-s' }, quando(e.data))),
+    h('span', { class: 'prog-kg' }, e.attrezzo === 'corpo' ? '' : fmtKg(e.ultimoKg), e.attrezzo === 'corpo' ? '' : h('span', { class: 'unit', style: { fontSize: '12px' } }, 'kg')),
+    h('span', { class: 'freccia ' + classe, 'aria-label': testo }, simbolo));
+}
+
 export async function render(root) {
   const allenamenti = (await db.getAllenamenti()).filter(a => a.stato === 'finito');
+  const gruppi = progressiPerScheda(await db.getSchede(), allenamenti);
   root.append(h('h1', { class: 't-l', style: { padding: '6px 0 6px' } }, 'Progressi'));
-  if (!allenamenti.length) {
+  if (!allenamenti.length || !gruppi.length) {
     root.append(h('div', { class: 'vuoto' },
       h('p', { class: 't-m' }, 'Ancora niente da mostrare'),
       h('p', { class: 't-s' }, 'Fai il primo allenamento e qui vedrai record, grafici e storico di ogni esercizio.'),
       h('a', { class: 'btn btn-main', href: '#/allena' }, 'Vai ad Allena')));
     return;
   }
-  const esercizi = elencoEsercizi(allenamenti);
-  root.append(h('p', { class: 't-s', style: { marginBottom: '16px' } },
-    `${allenamenti.length} ${allenamenti.length === 1 ? 'allenamento' : 'allenamenti'}, l'ultimo ${quando(allenamenti.at(-1).inizio)}`));
+  const chiaveDi = (g) => `${g.id}@${g.versione}`;
+  const g = gruppi.find(x => chiaveDi(x) === schedaScelta) ?? gruppi[0];
 
-  const lista = h('div', { class: 'pila' });
-  const disegnaLista = (filtro = '') => {
-    const f = filtro.trim().toLowerCase();
-    const visibili = esercizi.filter(e => e.nome.toLowerCase().includes(f));
-    lista.replaceChildren(...(visibili.length ? visibili.map(e => {
-      const [simbolo, classe, testo] = FRECCE[e.tendenza];
-      return h('a', { class: 'voce voce-link prog-riga', href: '#/progressi/' + encodeURIComponent(e.chiave) },
-        h('span', { class: 'cresci' }, h('span', { class: 'es-nome', style: { display: 'block' } }, e.nome), h('span', { class: 't-s' }, quando(e.data))),
-        h('span', { class: 'prog-kg' }, e.attrezzo === 'corpo' ? '' : fmtKg(e.ultimoKg), e.attrezzo === 'corpo' ? '' : h('span', { class: 'unit', style: { fontSize: '12px' } }, 'kg')),
-        h('span', { class: 'freccia ' + classe, 'aria-label': testo }, simbolo));
-    }) : [h('p', { class: 't-s', style: { padding: '16px 0' } }, 'Nessun esercizio con questo nome.')]));
-  };
-  if (esercizi.length > 6) {
-    const cerca = h('input', { class: 'campo', type: 'search', placeholder: 'Cerca un esercizio', 'aria-label': 'Cerca un esercizio', oninput: e => disegnaLista(e.target.value) });
-    root.append(h('div', { style: { marginBottom: '10px' } }, cerca));
+  // scelta della scheda
+  if (gruppi.length > 1) {
+    root.append(h('div', { class: 'altri-giorni scelta-scheda', role: 'group', 'aria-label': 'Scegli la scheda' }, gruppi.map(x =>
+      h('button', { class: 'chip-giorno', 'aria-pressed': String(x === g), onclick: () => { schedaScelta = chiaveDi(x); vai('#/progressi'); } },
+        h('span', {}, x.nome), x.stato === 'attiva' ? h('b', { class: 'attiva-dot', 'aria-label': 'attiva' }) : null))));
   }
-  disegnaLista();
-  root.append(lista);
+  const periodo = g.stato === 'attiva' ? 'Scheda attiva' : `Archiviata${g.archiviataIl ? ' il ' + dataLunga(g.archiviataIl) : ''}`;
+  root.append(h('p', { class: 't-s', style: { margin: '4px 0 8px' } },
+    `${g.nome}: ${g.allenamenti} ${g.allenamenti === 1 ? 'allenamento' : 'allenamenti'}. ${periodo}.`));
+
+  for (const giorno of g.giorni) {
+    root.append(h('section', { class: 'prog-giorno' },
+      h('h2', { class: 'prog-giorno-testa' }, h('span', { class: 'lettera-mini' }, giorno.lettera), giorno.nome),
+      h('div', { class: 'pila' }, giorno.esercizi.map(rigaEsercizio))));
+  }
+  if (g.extra.length) {
+    root.append(h('section', { class: 'prog-giorno' },
+      h('h2', { class: 'prog-giorno-testa' }, 'Esercizi aggiunti solo per un giorno'),
+      h('div', { class: 'pila' }, g.extra.map(rigaEsercizio))));
+  }
 }
 
 export async function renderDettaglio(root, { chiave }) {
   const tutti = await db.getAllenamenti();
+  const nomiSchede = new Map((await db.getSchede()).map(s => [`${s.id}@${s.versione}`, s.nome]));
   const allenamenti = tutti.filter(a => a.stato === 'finito');
   const sessioni = [];
   for (const a of allenamenti) for (const e of a.esercizi) if (e.chiave === chiave && e.serie.some(s => s.fatta)) sessioni.push({ a, e, serie: e.serie.filter(s => s.fatta) });
@@ -105,13 +122,15 @@ export async function renderDettaglio(root, { chiave }) {
   disegnaGrafico();
 
   // storico
+  const piuSchede = new Set(sessioni.map(({ a }) => `${a.schedaId}@${a.schedaVersione}`)).size > 1;
   root.append(h('h2', { class: 't-m', style: { margin: '22px 0 8px' } }, 'Storico'));
   root.append(h('div', { class: 'pila' }, [...sessioni].reverse().map(({ a, serie }) => {
     const d = new Date(a.inizio);
     const top = corpo ? `${Math.max(...serie.map(s => s.rip))}` : fmtKg(Math.max(...serie.map(s => s.kg)));
     return h('div', { class: 'storico-riga' },
       h('span', { class: 'data' }, d.toLocaleDateString('it-IT', { weekday: 'short' }), h('b', {}, String(d.getDate())), d.toLocaleDateString('it-IT', { month: 'short' })),
-      h('span', { class: 'cresci t-s' }, serie.map(s => `${fmtKg(s.kg)}×${s.rip}`).join(', ')),
+      h('span', { class: 'cresci t-s' }, serie.map(s => `${fmtKg(s.kg)}×${s.rip}`).join(', '),
+        piuSchede ? h('span', { class: 'nome-scheda' }, nomiSchede.get(`${a.schedaId}@${a.schedaVersione}`) ?? '') : null),
       h('span', { class: 'top' }, top),
       h('button', { class: 'btn btn-ico btn-testo', 'aria-label': `Elimina l'allenamento del ${dataLunga(a.inizio)}`, onclick: async () => {
         const n = a.esercizi.length;

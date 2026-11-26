@@ -3,7 +3,7 @@ import { h, svg, vai, conferma, menu, foglio, avviso, icona } from './dom.js';
 import * as db from '../db.js';
 import { alUscire } from '../app.js';
 import { stato } from '../stato.js';
-import { ultimaVolta, proposta, record, propagaCarico } from '../logica/storico.js';
+import { ultimaVolta, proposta, record, spostaCarico, caricoPerTutte, chiudiEsercizio } from '../logica/storico.js';
 import { chiaveEsercizio, fmtKg, parseKg } from '../logica/formati.js';
 import { svgCarico } from '../viz/carico.js';
 import { segmentato, stepper, ATTREZZI } from './controlli.js';
@@ -45,8 +45,7 @@ export async function iniziaAllenamento(scheda, giornoId) {
 }
 
 /* ---------- utilità ---------- */
-const completato = (e) => e.serie.length > 0 && e.serie.every(s => s.fatta);
-const primaNonFatta = (e) => e.serie.findIndex(s => !s.fatta);
+const completato = (e) => !!e.fatto || (e.serie.length > 0 && e.serie.every(s => s.fatta));
 const durata = (da, a = new Date()) => {
   const s = Math.max(0, Math.floor((new Date(a) - new Date(da)) / 1000));
   const hh = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60), ss = s % 60;
@@ -86,7 +85,7 @@ function rilascia() {
 }
 
 /* ---------- schermata ---------- */
-let serieScelta = null;   // { es, i } quando si tocca una serie già fatta per correggerla
+let correggi = false;   // si è tornati su un esercizio già fatto per correggerlo
 
 export async function render(root) {
   const a = await db.getInCorso();
@@ -123,7 +122,7 @@ export async function render(root) {
       h('button', {
         class: 'seg-es' + (completato(x) ? ' fatto' : '') + (i === iEs ? ' corrente' : ''),
         'aria-label': `${x.nome}${completato(x) ? ', completato' : ''}`, 'aria-current': i === iEs ? 'step' : null,
-        onclick: () => { a.esercizioCorrente = i; serieScelta = null; salva(); disegna(); },
+        onclick: () => { a.esercizioCorrente = i; correggi = completato(x); salva(); disegna(); },
       }))));
 
     // promemoria iniziale
@@ -146,126 +145,131 @@ export async function render(root) {
       h('button', { class: 'btn btn-ico btn-vuoto', 'aria-label': 'Opzioni esercizio', onclick: () => opzioniEsercizio(e) }, icona('altro'))));
     if (e.note) nodi.push(h('p', { class: 't-s nota' }, e.note));
 
-    if (tutto) {
-      nodi.push(pannelloFinale());
-    } else if (completato(e) && !serieScelta) {
-      const prossimo = a.esercizi.findIndex(x => !completato(x));
-      nodi.push(h('div', { class: 'pannello fatto-es' },
-        h('p', { class: 't-m' }, 'Esercizio completato'),
-        h('button', { class: 'btn btn-main largo', onclick: () => { a.esercizioCorrente = prossimo; salva(); disegna(); } }, `Vai a ${a.esercizi[prossimo].nome}`)));
-    } else {
-      nodi.push(pannelloSerie(e, iEs));
-    }
-
-    nodi.push(tessere(e));
+    if (tutto && !correggi) nodi.push(pannelloFinale());
+    else nodi.push(pannelloEsercizio(e, iEs));
 
     // prossimo esercizio
     const succ = a.esercizi.findIndex((x, i) => i > iEs && !completato(x));
     if (succ > 0 && !tutto) {
-      nodi.push(h('button', { class: 'prossimo', onclick: () => { a.esercizioCorrente = succ; serieScelta = null; salva(); disegna(); } },
+      nodi.push(h('button', { class: 'prossimo', onclick: () => { a.esercizioCorrente = succ; correggi = false; salva(); disegna(); } },
         h('span', { class: 'cresci' }, h('span', { class: 't-s' }, 'Poi'), ' ', h('b', {}, a.esercizi[succ].nome)), h('span', { class: 'chev' }, '›')));
     }
     return nodi;
   }
 
-  function pannelloSerie(e, iEs) {
-    const i = serieScelta?.es === iEs ? serieScelta.i : primaNonFatta(e);
-    const s = e.serie[i];
-    const ult = e.ultima ? (e.ultima[i] ?? e.ultima.at(-1)) : null;
+  // Tastierino numerico al posto di un pulsante: alla chiusura chiama fatto(numero | null, nonValido).
+  function tastierino(pulsante, valore, classe, fatto) {
+    const input = h('input', { class: 'kg-input ' + classe, inputmode: 'decimal', enterkeyhint: 'done', 'aria-label': 'Chili', value: valore == null ? '' : fmtKg(valore) });
+    input.addEventListener('blur', () => {
+      const n = parseKg(input.value);
+      const nonValido = n == null && input.value.trim() !== '';
+      if (nonValido) avviso('Numero non valido: scrivi per esempio 82,5');
+      input.replaceWith(pulsante);
+      fatto(n, nonValido);
+    }, { once: true });
+    input.addEventListener('keydown', ev => { if (ev.key === 'Enter') input.blur(); });
+    pulsante.replaceWith(input);
+    input.focus();
+    input.setSelectionRange(0, input.value.length);
+  }
+
+  function pannelloEsercizio(e, iEs) {
     const corpo = e.attrezzo === 'corpo';
     const passo = e.salto || 2.5;
+    const fatto = completato(e);
+    let kgNonValido = false;
 
-    const valoreKg = h('span', { class: 't-xl kg-val' }, s.kg == null ? '—' : fmtKg(s.kg));
-    const pulsKg = h('button', { class: 'kg-btn', 'aria-label': 'Scrivi i kg' }, valoreKg, h('span', { class: 'unit', style: { fontSize: '20px' } }, corpo ? 'kg extra' : 'kg'));
+    const valoreKg = h('span', { class: 't-xl kg-val' });
+    const pulsKg = h('button', { class: 'kg-btn', 'aria-label': 'Scrivi i kg per tutte le serie' }, valoreKg, h('span', { class: 'unit kg-unit' }, corpo ? 'kg extra' : 'kg'));
     const vizBox = h('div', { class: 'viz-box' });
     const etichetta = h('span', { class: 't-s' });
     const delta = h('span', { class: 't-s' });
+    const righe = h('div', { class: 'righe-serie' });
 
-    const aggiornaViz = () => {
-      valoreKg.textContent = s.kg == null ? '—' : fmtKg(s.kg);
+    const principale = () => e.serie[0]?.kg ?? null;
+    const uguali = () => e.serie.every(x => x.kg === e.serie[0].kg);
+
+    const aggiorna = (animazione = true) => {
+      const kg = principale();
+      valoreKg.textContent = kg == null ? '—' : fmtKg(kg);
       const lun = valoreKg.textContent.length;
       valoreKg.style.fontSize = lun >= 5 ? '46px' : lun === 4 ? '54px' : '';
-      const w = root.querySelectorAll('.tessere .tessera')[i]?.querySelector('.w');
-      if (w) w.textContent = `${s.kg == null ? '—' : fmtKg(s.kg)}×${s.rip}`;
-      valoreKg.classList.remove('bump'); void valoreKg.offsetWidth; valoreKg.classList.add('bump');
-      const v = svgCarico(e.attrezzo, s.kg, stato.impostazioni);
+      if (animazione) { valoreKg.classList.remove('bump'); void valoreKg.offsetWidth; valoreKg.classList.add('bump'); }
+      const v = svgCarico(e.attrezzo, kg, stato.impostazioni);
       vizBox.replaceChildren(...(v ? [svg(v.svg)] : []));
       etichetta.textContent = v ? v.etichetta : (corpo ? 'Corpo libero' : 'Scrivi il carico');
-      if (ult && s.kg != null) {
-        const d = Math.round((s.kg - ult.kg) * 100) / 100;
-        const proposto = e.salita && s.kg === s.proposto && !s.fatta;
-        delta.textContent = proposto ? `Proposto +${fmtKg(e.salto)}` : d > 0 ? `+${fmtKg(d)} kg` : d < 0 ? `−${fmtKg(-d)} kg` : 'Come l\'ultima volta';
+      const ult = e.ultima?.[0];
+      if (ult && kg != null) {
+        const d = Math.round((kg - ult.kg) * 100) / 100;
+        const proposto = e.salita && !fatto && e.serie.every(x => x.kg === x.proposto);
+        delta.textContent = proposto ? `Proposto +${fmtKg(e.salto)}` : d > 0 ? `+${fmtKg(d)} kg` : d < 0 ? `−${fmtKg(-d)} kg` : "Come l'ultima volta";
         delta.className = 't-s ' + (d > 0 ? 'su' : d < 0 ? 'giu' : '');
-      } else { delta.textContent = ''; }
+      } else delta.textContent = '';
+      righe.replaceChildren(...e.serie.map(rigaSerie));
     };
-    const cambiaKg = (n) => { s.kg = n == null ? null : Math.max(0, Math.round(n * 100) / 100); aggiornaViz(); salva(); };
+    const cambia = (serie) => { e.serie = serie; aggiorna(); salva(); };
 
-    // tocco sul valore: tastierino numerico
-    pulsKg.addEventListener('click', () => {
-      const input = h('input', { class: 'kg-input t-xl', inputmode: 'decimal', enterkeyhint: 'done', 'aria-label': 'Chili', value: s.kg == null ? '' : fmtKg(s.kg) });
-      const chiudi = () => {
-        const n = parseKg(input.value);
-        kgNonValido = n == null && input.value.trim() !== '';
-        if (n != null) cambiaKg(n); else if (kgNonValido) avviso('Numero non valido: scrivi per esempio 82,5');
-        input.replaceWith(pulsKg); aggiornaViz();
+    function rigaSerie(x, i) {
+      const ult = e.ultima ? (e.ultima[i] ?? e.ultima.at(-1)) : null;
+      const kgBtn = h('button', { class: 'riga-kg' + (uguali() ? ' uguale' : ''), 'aria-label': `Kg della serie ${i + 1}` },
+        x.kg == null ? '—' : fmtKg(x.kg), h('small', {}, 'kg'));
+      kgBtn.addEventListener('click', () => tastierino(kgBtn, x.kg, 'riga-input', (n, nonValido) => {
+        kgNonValido = nonValido;
+        if (n != null) { e.serie = e.serie.map((y, j) => j === i ? { ...y, kg: n } : y); salva(); }
+        aggiorna(false);
+      }));
+      const rip = h('span', { class: 'riga-rip-v' + (x.rip === 0 ? ' zero' : '') }, String(x.rip));
+      const cambiaRip = (d) => {
+        x.rip = Math.max(0, Math.min(99, x.rip + d));
+        rip.textContent = x.rip; rip.classList.toggle('zero', x.rip === 0); salva();
       };
-      input.addEventListener('blur', chiudi, { once: true });
-      input.addEventListener('keydown', ev => { if (ev.key === 'Enter') input.blur(); });
-      pulsKg.replaceWith(input);
-      input.focus(); input.select();
-    });
+      return h('div', { class: 'riga-serie' + (x.fatta ? ' fatta' : '') },
+        h('span', { class: 'riga-n' }, String(i + 1)),
+        kgBtn,
+        h('span', { class: 'riga-ult' }, ult ? `${fmtKg(ult.kg)}×${ult.rip}` : ''),
+        h('div', { class: 'riga-rip', role: 'group', 'aria-label': `Ripetizioni della serie ${i + 1}` },
+          h('button', { 'aria-label': `Serie ${i + 1}: una ripetizione in meno`, onclick: () => cambiaRip(-1) }, '−'),
+          rip,
+          h('button', { 'aria-label': `Serie ${i + 1}: una ripetizione in più`, onclick: () => cambiaRip(1) }, '+')));
+    }
 
-    let kgNonValido = false;
-    const reps = stepper(s.rip, 0, 99, 'Ripetizioni', v => { s.rip = v; aggiornaViz(); salva(); });
-    reps.classList.add('reps');
+    pulsKg.addEventListener('click', () => tastierino(pulsKg, principale(), 't-xl', (n, nonValido) => {
+      kgNonValido = nonValido;
+      if (n != null) cambia(caricoPerTutte(e.serie, n)); else aggiorna(false);
+    }));
 
-    aggiornaViz();
+    aggiorna(false);
+    const ult = e.ultima;
+    const ultimaTesto = !ult ? null
+      : ult.every(x => x.kg === ult[0].kg) ? `${fmtKg(ult[0].kg)} kg` : ult.map(x => fmtKg(x.kg)).join(' / ');
     return h('section', { class: 'pannello' },
       h('div', { class: 'riga pann-testa' },
-        h('span', { class: 't-m cresci' }, s.fatta ? `Correggi la serie ${i + 1}` : `Serie ${i + 1} di ${e.serie.length}`),
-        h('span', { class: 't-s' }, ult ? ['La volta scorsa ', h('b', { class: 'chiaro' }, `${fmtKg(ult.kg)} × ${ult.rip}`)] : 'Prima volta')),
+        h('span', { class: 't-m cresci' }, fatto ? "Correggi l'esercizio" : 'Carico'),
+        h('span', { class: 't-s' }, ult ? ['La volta scorsa ', h('b', { class: 'chiaro' }, ultimaTesto)] : 'Prima volta')),
       h('div', { class: 'kg-riga' },
-        h('button', { class: 'btn btn-tondo', 'aria-label': `Togli ${fmtKg(passo)} kg`, onclick: () => cambiaKg((s.kg ?? 0) - passo) }, '−'),
+        h('button', { class: 'btn btn-tondo', 'aria-label': `Togli ${fmtKg(passo)} kg a tutte le serie`, onclick: () => cambia(spostaCarico(e.serie, -passo)) }, '−'),
         h('div', { class: 'kg-centro' }, pulsKg),
-        h('button', { class: 'btn btn-tondo', 'aria-label': `Aggiungi ${fmtKg(passo)} kg`, onclick: () => cambiaKg((s.kg ?? 0) + passo) }, '+')),
+        h('button', { class: 'btn btn-tondo', 'aria-label': `Aggiungi ${fmtKg(passo)} kg a tutte le serie`, onclick: () => cambia(spostaCarico(e.serie, passo)) }, '+')),
       vizBox,
       h('div', { class: 'riga viz-meta' }, h('span', { class: 'cresci' }, etichetta), delta),
-      h('div', { class: 'reps-riga' }, h('span', { class: 't-s' }, 'Ripetizioni'), reps),
-      h('button', { class: 'btn btn-main largo serie-fatta', onclick: async () => {
-        if (kgNonValido) { kgNonValido = false; avviso('Controlla i kg: il numero scritto non era valido'); pulsKg.click(); return; }
-        if (s.kg == null) { avviso('Scrivi i kg prima di segnare la serie'); pulsKg.click(); return; }
-        const correzione = s.fatta;
-        s.fatta = true; s.ora = new Date().toISOString();
-        // il nuovo carico vale anche per le serie successive che avevano lo stesso valore
-        if (!correzione) e.serie = propagaCarico(e.serie, i);
-        serieScelta = null;
+      h('div', { class: 'testa-righe', 'aria-hidden': 'true' }, h('span', {}, 'Serie'), h('span', {}, 'kg'), h('span', {}, 'Ultima'), h('span', {}, 'Ripetizioni')),
+      righe,
+      h('button', { class: 'btn btn-main largo serie-fatta', onclick: async (ev) => {
+        if (kgNonValido) { kgNonValido = false; avviso('Controlla i kg: il numero scritto non era valido'); return; }
+        if (e.serie.some(x => x.kg == null && x.rip > 0)) { avviso("Scrivi i kg prima di chiudere l'esercizio"); pulsKg.click(); return; }
+        if (!e.serie.some(x => x.rip > 0)) { avviso('Nessuna serie con ripetizioni: metti almeno 1'); return; }
+        ev.currentTarget.disabled = true;
+        Object.assign(e, chiudiEsercizio(e, new Date().toISOString()));
+        const prossimo = a.esercizi.findIndex((x, j) => j !== iEs && !completato(x));
+        const correzione = fatto;
+        correggi = false;
+        if (!correzione && prossimo >= 0) a.esercizioCorrente = prossimo;
         await salva();
-        if (correzione) { avviso(`Serie ${i + 1} corretta`); disegna(); return; }
-        const altra = primaNonFatta(e);
-        let sotto;
-        if (altra >= 0) sotto = `Prossima: serie ${altra + 1}`;
-        else {
-          const prossimo = a.esercizi.findIndex((x, j) => j !== iEs && !completato(x));
-          sotto = prossimo >= 0 ? `Prossimo: ${a.esercizi[prossimo].nome}` : 'Allenamento completato';
-          if (prossimo >= 0) a.esercizioCorrente = prossimo;
-          await salva();
-        }
-        await luciGiudici(`Serie ${i + 1} valida`, sotto);
+        if (correzione) { avviso('Esercizio corretto'); disegna(); return; }
+        const valide = e.serie.filter(x => x.fatta).length;
+        await luciGiudici(e.nome, prossimo >= 0 ? `${valide} serie valide. Prossimo: ${a.esercizi[prossimo].nome}` : `${valide} serie valide. Allenamento completato`);
         disegna();
-      } }, svg('<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12.5l5 5L20 6"/></svg>'), s.fatta ? 'Salva la correzione' : 'Serie fatta'));
-  }
-
-  function tessere(e) {
-    const iEs = a.esercizi.indexOf(e);
-    const corrente = serieScelta?.es === iEs ? serieScelta.i : primaNonFatta(e);
-    return h('div', { class: 'tessere', style: { gridTemplateColumns: `repeat(${Math.min(4, Math.max(e.serie.length, 1))}, 1fr)` } },
-      e.serie.map((s, i) => h('button', {
-        class: 'tessera' + (s.fatta ? ' fatta' : '') + (i === corrente && !completato(e) || (serieScelta?.es === iEs && serieScelta.i === i) ? ' cur' : ''),
-        'aria-label': `Serie ${i + 1}${s.fatta ? ', fatta' : ''}: ${s.kg == null ? 'kg da scrivere' : fmtKg(s.kg) + ' kg'} per ${s.rip}`,
-        onclick: () => { if (s.fatta) { serieScelta = { es: iEs, i }; disegna(); } },
-      },
-      h('span', { class: 'n' }, String(i + 1), s.fatta ? h('span', { class: 'luci' }, h('b'), h('b'), h('b')) : null),
-      h('span', { class: 'w' }, `${s.kg == null ? '—' : fmtKg(s.kg)}×${s.rip}`))));
+      } }, svg('<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12.5l5 5L20 6"/></svg>'), fatto ? 'Salva la correzione' : 'Esercizio fatto'));
   }
 
   function pannelloFinale() {

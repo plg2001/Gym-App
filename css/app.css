@@ -386,3 +386,37 @@ textarea.campo { resize: none; min-height: 64px; }
 .voce .seg { margin-top: 10px; }
 .cancella { align-self: flex-start; margin-top: 26px; color: var(--pericolo); }
 #banner-scheda:not(:empty) { margin-bottom: 16px; }
+
+/* ============ aggiornamento: esercizio intero, lettera, kg centrati ============ */
+.giorno-oggi { padding-top: 0; }
+.lettera-oggi { position: static; display: block; line-height: .76; margin: 10px 0 18px -6px; }
+/* l'unità "kg" non conta nel centraggio: il numero sta esattamente sopra il disegno */
+.kg-btn { position: relative; }
+.kg-unit { position: absolute; left: 100%; bottom: .9em; margin-left: 4px; font-size: 18px; white-space: nowrap; }
+.testa-righe, .riga-serie { display: grid; grid-template-columns: 26px 1fr 64px 132px; align-items: center; gap: 8px; }
+.testa-righe { margin-top: 14px; padding-bottom: 6px; font-size: 12px; font-weight: 600; font-stretch: 78%; color: var(--ferro); }
+.testa-righe span:last-child { text-align: center; }
+.riga-serie { min-height: 56px; border-top: 1px solid var(--acciaio); }
+.riga-n { font-size: 15px; font-weight: 800; font-stretch: 112%; color: var(--ferro); }
+.riga-kg { justify-self: start; display: inline-flex; align-items: baseline; gap: 3px; min-height: 44px; padding: 0 10px 0 6px; margin-left: -6px; border: 0; border-radius: 6px;
+  background: none; font-size: 20px; font-weight: 900; font-stretch: 118%; color: var(--magnesite); touch-action: manipulation; }
+.riga-kg.uguale { color: var(--ferro); }
+.riga-kg small { font-size: 11px; font-weight: 700; font-stretch: 100%; color: var(--ferro); }
+.riga-kg:active { background: var(--gomma-2); }
+.riga-input { width: 96px; font-size: 20px; font-weight: 900; font-stretch: 118%; padding: 8px 6px; text-align: left; }
+.riga-ult { font-size: 13px; font-weight: 600; color: var(--ferro); white-space: nowrap; }
+.riga-rip { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; background: var(--gomma-2); border-radius: var(--r); }
+.riga-rip button { height: 48px; border: 0; background: none; color: var(--magnesite); font-size: 24px; touch-action: manipulation; border-radius: var(--r); }
+.riga-rip button:active { background: var(--gomma-3); }
+.riga-rip-v { text-align: center; font-size: 22px; font-weight: 900; font-stretch: 120%; }
+.riga-rip-v.zero { color: var(--giu); }
+.riga-serie.fatta .riga-n { color: var(--d10); }
+/* progressi per scheda */
+.scelta-scheda { margin: 4px -20px 6px; }
+.attiva-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--d10); }
+.prog-giorno { margin-top: 18px; }
+.prog-giorno-testa { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 800; font-stretch: 105%; margin-bottom: 4px; }
+.lettera-mini { font-size: 26px; font-weight: 900; font-stretch: 125%; color: var(--d15); line-height: 1; }
+.prog-riga.vuota .es-nome { color: var(--ferro); }
+.nome-scheda { display: block; font-size: 12px; color: var(--d15); margin-top: 2px; }
+.riga-kg { align-self: center; align-items: center; }

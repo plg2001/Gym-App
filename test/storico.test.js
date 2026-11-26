@@ -92,3 +92,53 @@ test('propagaCarico: non tocca le serie già fatte', () => {
   const r = propagaCarico([ss(90, 80, true), ss(80, 80, true), ss(80, 80)], 0);
   eq(r[1].kg, 80); eq(r[2].kg, 90);
 });
+
+import { spostaCarico, caricoPerTutte, chiudiEsercizio } from '../js/logica/storico.js';
+const es3 = () => ({ serie: [{ kg: 60, rip: 8, fatta: false }, { kg: 65, rip: 8, fatta: false }, { kg: null, rip: 8, fatta: false }] });
+test('spostaCarico sposta tutte le serie del salto, le vuote partono da 0', () => {
+  deq(spostaCarico(es3().serie, 2.5).map(s => s.kg), [62.5, 67.5, 2.5]);
+  deq(spostaCarico(es3().serie, -100).map(s => s.kg), [0, 0, 0]);
+});
+test('caricoPerTutte mette lo stesso carico su tutte le serie', () => deq(caricoPerTutte(es3().serie, 80).map(s => s.kg), [80, 80, 80]));
+test('chiudiEsercizio segna fatte le serie con ripetizioni, salta quelle a 0', () => {
+  const e = { serie: [{ kg: 60, rip: 8 }, { kg: 60, rip: 0 }, { kg: 60, rip: 6 }] };
+  const c = chiudiEsercizio(e, '2026-11-26T10:00:00Z');
+  deq(c.serie.map(s => s.fatta), [true, false, true]); eq(c.fatto, true); eq(c.serie[0].ora, '2026-11-26T10:00:00Z');
+});
+test('chiudiEsercizio non modifica l\'originale', () => {
+  const e = { serie: [{ kg: 60, rip: 8 }] }; chiudiEsercizio(e, 'x'); eq(e.fatto, undefined); eq(e.serie[0].fatta, undefined);
+});
+
+import { inizioPerSettimana } from '../js/logica/storico.js';
+test('inizioPerSettimana: settimana 3 oggi → inizio 14 giorni fa', () => {
+  const oggi = new Date(2026, 10, 26);
+  eq(inizioPerSettimana(3, oggi), '2026-11-12');
+  eq(settimanaScheda({ attivataIl: inizioPerSettimana(3, oggi), settimane: 7 }, oggi), 3);
+  eq(inizioPerSettimana(1, oggi), '2026-11-26');
+});
+
+import { progressiPerScheda } from '../js/logica/storico.js';
+test('progressiPerScheda: attiva per prima, esercizi per giorno, dati solo di quella scheda, extra a parte', () => {
+  const schede = [
+    { id: 'vecchia', versione: 1, nome: 'Vecchia', stato: 'archiviata', archiviataIl: '2026-11-01', giorni: [{ id: 'g', lettera: 'A', nome: 'Petto', esercizi: [{ nome: 'Panca' }] }] },
+    { id: 'nuova', versione: 1, nome: 'Nuova', stato: 'attiva', giorni: [
+      { id: 'w1', lettera: 'A', nome: 'Gambe', esercizi: [{ nome: 'Squat' }, { nome: 'Panca' }] },
+      { id: 'w2', lettera: 'B', nome: 'Dorso', esercizi: [{ nome: 'Trazioni' }] }] },
+    { id: 'vuota', versione: 1, nome: 'Vuota', stato: 'archiviata', giorni: [] },
+  ];
+  const fin = (id, sch, inizio, es) => ({ id, stato: 'finito', inizio, schedaId: sch, schedaVersione: 1, esercizi: es });
+  const ex = (nome, kg, attrezzo = 'bilanciere') => ({ chiave: nome.toLowerCase(), nome, attrezzo, serie: [{ kg, rip: 8, fatta: true }] });
+  const allenamenti = [
+    fin('1', 'vecchia', '2026-10-01T10:00:00', [ex('Panca', 70)]),
+    fin('2', 'nuova', '2026-11-10T10:00:00', [ex('Panca', 60), ex('Squat', 100), ex('Plank', 0, 'corpo')]),
+    fin('3', 'nuova', '2026-11-17T10:00:00', [ex('Panca', 62.5)]),
+  ];
+  const r = progressiPerScheda(schede, allenamenti);
+  deq(r.map(x => x.nome), ['Nuova', 'Vecchia']);                       // la scheda archiviata senza allenamenti non compare
+  deq(r[0].giorni.map(g => g.lettera), ['A', 'B']);
+  deq(r[0].giorni[0].esercizi.map(e => [e.nome, e.ultimoKg ?? null, e.tendenza ?? null]), [['Squat', 100, 'uguale'], ['Panca', 62.5, 'su']]);
+  eq(r[0].giorni[1].esercizi[0].ultimoKg, undefined);                  // trazioni: ancora nessun dato
+  deq(r[0].extra.map(e => e.nome), ['Plank']);
+  eq(r[1].giorni[0].esercizi[0].ultimoKg, 70);                        // la vecchia scheda usa solo i suoi allenamenti
+  eq(r[0].allenamenti, 2);
+});

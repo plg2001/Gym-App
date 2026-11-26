@@ -1,5 +1,5 @@
 // Logica dello storico: ultima volta, proposta, record, grafici.
-import { settimanaISO } from './formati.js';
+import { settimanaISO, chiaveEsercizio } from './formati.js';
 
 const finiti = (allenamenti) =>
   allenamenti.filter(a => a.stato === 'finito').sort((a, b) => (a.inizio < b.inizio ? -1 : a.inizio > b.inizio ? 1 : 0));
@@ -136,4 +136,56 @@ export function propagaCarico(serie, i) {
     if (cambiata && x.kg === x.proposto && x.proposto === fatta.proposto) return { ...x, kg: fatta.kg };
     return x;
   });
+}
+
+const arrotonda = (n) => Math.round(n * 100) / 100;
+
+// Sposta il carico di tutte le serie di `delta` kg (le serie vuote partono da 0, mai sotto 0).
+export function spostaCarico(serie, delta) {
+  return serie.map(s => ({ ...s, kg: Math.max(0, arrotonda((s.kg ?? 0) + delta)) }));
+}
+
+// Stesso carico su tutte le serie.
+export function caricoPerTutte(serie, kg) {
+  return serie.map(s => ({ ...s, kg }));
+}
+
+// Chiude l'esercizio: fatte le serie con almeno una ripetizione e un carico.
+export function chiudiEsercizio(e, ora) {
+  return {
+    ...e, fatto: true,
+    serie: e.serie.map(s => (s.rip > 0 && s.kg != null) ? { ...s, fatta: true, ora } : { ...s, fatta: false }),
+  };
+}
+
+// Data di inizio ("AAAA-MM-GG") che fa risultare oggi la settimana n della scheda.
+export function inizioPerSettimana(n, oggi = new Date()) {
+  const d = new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate() - (Math.max(1, n) - 1) * 7);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+// Progressi raggruppati per scheda: la attiva per prima, poi le archiviate (più recenti prima).
+// Per ogni scheda: giorni → esercizi con i dati dei soli allenamenti di quella scheda, più gli esercizi "extra".
+export function progressiPerScheda(schede, allenamenti) {
+  const ordinate = [...schede].sort((a, b) =>
+    (a.stato === 'attiva' ? -1 : b.stato === 'attiva' ? 1 : (b.archiviataIl ?? '').localeCompare(a.archiviataIl ?? '')));
+  const out = [];
+  for (const s of ordinate) {
+    const suoi = allenamenti.filter(a => a.schedaId === s.id && a.schedaVersione === s.versione);
+    const finiti_ = suoi.filter(a => a.stato === 'finito');
+    if (s.stato !== 'attiva' && !finiti_.length) continue;
+    const dati = new Map(elencoEsercizi(finiti_).map(e => [e.chiave, e]));
+    const nellaScheda = new Set();
+    const giorni = s.giorni.map(g => ({
+      id: g.id, lettera: g.lettera, nome: g.nome,
+      esercizi: g.esercizi.map(e => {
+        const chiave = chiaveEsercizio(e.nome);
+        nellaScheda.add(chiave);
+        return dati.get(chiave) ?? { chiave, nome: e.nome, attrezzo: e.attrezzo };
+      }),
+    }));
+    const extra = [...dati.values()].filter(e => !nellaScheda.has(e.chiave));
+    out.push({ id: s.id, versione: s.versione, nome: s.nome, stato: s.stato, attivataIl: s.attivataIl, archiviataIl: s.archiviataIl, allenamenti: finiti_.length, giorni, extra });
+  }
+  return out;
 }

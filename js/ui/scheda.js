@@ -2,7 +2,8 @@
 import { h, icona, vai, conferma, menu, foglio, avviso } from './dom.js';
 import * as db from '../db.js';
 import * as S from '../logica/schede.js';
-import { settimanaScheda, giornoProposto } from '../logica/storico.js';
+import { settimanaScheda, giornoProposto, inizioPerSettimana } from '../logica/storico.js';
+import { stepper } from './controlli.js';
 
 let giornoAperto = null;
 
@@ -24,6 +25,22 @@ function chiediTesto(titolo, valore, etichettaOk = 'Salva') {
         h('button', { class: 'btn btn-vuoto', onclick: () => chiudi(undefined) }, 'Annulla')),
     ];
   });
+}
+
+function chiediSettimana(scheda) {
+  let durata = scheda.settimane || 8;
+  let settimana = Math.min(durata, settimanaScheda({ ...scheda, settimane: durata }) ?? 1);
+  return foglio(chiudi => [
+    h('h2', { class: 't-m' }, 'Settimana e durata'),
+    h('p', { class: 't-s' }, "La settimana avanza da sola ogni 7 giorni. Se sei più avanti o più indietro, correggila qui: da oggi conta da quella."),
+    h('span', { class: 't-lab' }, 'Sei alla settimana'),
+    stepper(settimana, 1, 52, 'Settimana attuale', v => { settimana = v; }),
+    h('span', { class: 't-lab' }, 'La scheda dura (settimane)'),
+    stepper(durata, 1, 52, 'Durata in settimane', v => { durata = v; }),
+    h('div', { class: 'azioni' },
+      h('button', { class: 'btn btn-main', onclick: () => chiudi({ settimana: Math.min(settimana, durata), durata }) }, 'Salva'),
+      h('button', { class: 'btn btn-vuoto', onclick: () => chiudi(undefined) }, 'Annulla')),
+  ]);
 }
 
 function chiediPromemoria(p = {}) {
@@ -116,6 +133,7 @@ export async function render(root) {
     h('button', { class: 'btn btn-ico', 'aria-label': 'Opzioni della scheda', onclick: async () => {
       const v = await menu(null, [
         { testo: 'Rinomina la scheda', valore: 'rinomina' },
+        { testo: 'Settimana e durata', valore: 'settimana' },
         { testo: 'Promemoria inizio e fine', valore: 'promemoria' },
         { testo: 'Archivio schede', valore: 'archivio' },
         { testo: 'Nuova scheda vuota', valore: 'nuova' },
@@ -124,6 +142,10 @@ export async function render(root) {
       if (v === 'promemoria') {
         const p = await chiediPromemoria(scheda.promemoria);
         if (p) aggiorna({ ...scheda, promemoria: p });
+      }
+      if (v === 'settimana') {
+        const r = await chiediSettimana(scheda);
+        if (r) aggiorna({ ...scheda, settimane: r.durata, attivataIl: inizioPerSettimana(r.settimana) });
       }
       if (v === 'archivio') vai('#/scheda/archivio');
       if (v === 'nuova') creaNuova(scheda);
