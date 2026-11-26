@@ -73,3 +73,22 @@ test('settimanaScheda', () => {
   eq(settimanaScheda({ attivataIl: '2026-11-26', settimane: 7 }, new Date(2027, 5, 1)), 7);
   eq(settimanaScheda({ attivataIl: '2026-11-26' }, new Date(2026, 11, 10)), null);
 });
+
+import { propagaCarico } from '../js/logica/storico.js';
+const ss = (kg, proposto, fatta = false) => ({ kg, proposto, rip: 8, fatta });
+test('propagaCarico: riempie le serie successive vuote', () => {
+  const r = propagaCarico([ss(117.5, null, true), ss(null, null), ss(null, null)], 0);
+  eq(r[1].kg, 117.5); eq(r[2].kg, 117.5);
+});
+test('propagaCarico: carico cambiato rispetto alla proposta passa alle serie non toccate', () => {
+  const r = propagaCarico([ss(85, 82.5, true), ss(82.5, 82.5), ss(80, 82.5)], 0);
+  eq(r[1].kg, 85); eq(r[2].kg, 80);
+});
+test('propagaCarico: carico uguale alla proposta non cambia nulla', () => {
+  const r = propagaCarico([ss(62.5, 62.5, true), ss(67.5, 67.5), ss(72.5, 72.5)], 0);
+  eq(r[1].kg, 67.5); eq(r[2].kg, 72.5);
+});
+test('propagaCarico: non tocca le serie già fatte', () => {
+  const r = propagaCarico([ss(90, 80, true), ss(80, 80, true), ss(80, 80)], 0);
+  eq(r[1].kg, 80); eq(r[2].kg, 90);
+});

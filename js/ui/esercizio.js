@@ -6,39 +6,9 @@ import { SALTI } from '../logica/validazione.js';
 import { chiaveEsercizio, fmtKg } from '../logica/formati.js';
 import { elencoEsercizi } from '../logica/storico.js';
 import { stato } from '../stato.js';
+import { stepper, segmentato, interruttore, ATTREZZI } from './controlli.js';
 
-const ATTREZZI = [
-  ['bilanciere', 'Bilanciere'], ['ez', 'EZ'], ['manubri', 'Manubri'],
-  ['macchina', 'Macchina'], ['cavo', 'Cavo'], ['corpo', 'Corpo libero'],
-];
 const COLORE_SALTO = { 1.25: 'var(--d125)', 2.5: 'var(--d25)', 5: 'var(--d5)' };
-
-function stepper(valore, min, max, etichetta, onchange) {
-  const v = h('span', { class: 'v', 'aria-live': 'polite' }, String(valore));
-  const imposta = (n) => { valore = Math.max(min, Math.min(max, n)); v.textContent = valore; onchange(valore); };
-  return h('div', { class: 'stepper', role: 'group', 'aria-label': etichetta },
-    h('button', { type: 'button', 'aria-label': `${etichetta}: meno`, onclick: () => imposta(valore - 1) }, '−'), v,
-    h('button', { type: 'button', 'aria-label': `${etichetta}: più`, onclick: () => imposta(valore + 1) }, '+'));
-}
-
-function segmentato(opzioni, attuale, onchange, classe = '') {
-  const el = h('div', { class: 'seg ' + classe, role: 'group' });
-  for (const [valore, contenuto] of opzioni) {
-    const b = h('button', { type: 'button', 'aria-pressed': String(valore === attuale), onclick: () => {
-      el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false'));
-      b.setAttribute('aria-pressed', 'true'); onchange(valore);
-    } }, contenuto);
-    el.append(b);
-  }
-  return el;
-}
-
-function interruttore(testo, sotto, attivo, onchange) {
-  const t = h('button', { type: 'button', class: 'tog', role: 'switch', 'aria-checked': String(attivo), 'aria-label': testo, onclick: () => {
-    attivo = !attivo; t.setAttribute('aria-checked', String(attivo)); onchange(attivo);
-  } });
-  return h('div', { class: 'voce' }, h('div', { class: 'cresci' }, h('div', { class: 't-b' }, testo), sotto ? h('div', { class: 't-s' }, sotto) : null), t);
-}
 
 export async function render(root, { giornoId, esId }) {
   const scheda = await db.getSchedaAttiva();
@@ -60,7 +30,7 @@ export async function render(root, { giornoId, esId }) {
     es.nome = nome.value;
     // se il nome corrisponde a un esercizio già fatto, propone il suo attrezzo
     const noto = noti.find(n => n.chiave === chiaveEsercizio(nome.value));
-    if (noto && nuovo && noto.attrezzo !== es.attrezzo) { es.attrezzo = noto.attrezzo; segAttrezzo.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(ATTREZZI[i][0] === es.attrezzo))); }
+    if (noto && nuovo && noto.attrezzo !== es.attrezzo) { es.attrezzo = noto.attrezzo; segAttrezzo.imposta(es.attrezzo); }
   });
   nome.addEventListener('keydown', e => { if (e.key === 'Enter') nome.blur(); });
 

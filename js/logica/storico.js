@@ -124,3 +124,16 @@ export function settimanaScheda(scheda, oggi = new Date()) {
   const giorni = Math.floor((new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate()) - inizio) / 864e5);
   return Math.min(scheda.settimane, Math.max(1, Math.floor(giorni / 7) + 1));
 }
+
+// Dopo aver fatto la serie i, porta il suo carico alle serie successive non fatte:
+// quelle vuote sempre, quelle ancora uguali alla proposta solo se la serie i è stata cambiata.
+export function propagaCarico(serie, i) {
+  const fatta = serie[i];
+  const cambiata = fatta.kg !== fatta.proposto;
+  return serie.map((x, j) => {
+    if (j <= i || x.fatta) return x;
+    if (x.kg == null) return { ...x, kg: fatta.kg };
+    if (cambiata && x.kg === x.proposto && x.proposto === fatta.proposto) return { ...x, kg: fatta.kg };
+    return x;
+  });
+}

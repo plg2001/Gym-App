@@ -274,3 +274,79 @@ textarea.campo { resize: none; min-height: 64px; }
 .azioni-fondo { display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 8px; margin-top: 22px; }
 .azioni-fondo.solo { grid-template-columns: 1fr; }
 .t-lab .campo { margin-top: 6px; }
+
+/* ============ Allena ============ */
+.allena-testa { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0 8px; }
+.giorno-oggi { position: relative; padding-top: 118px; }
+.lettera-oggi { position: absolute; left: -8px; top: -14px; font-size: 168px; font-weight: 900; font-stretch: 125%; line-height: 1;
+  color: var(--d15); letter-spacing: -.04em; }
+.giorno-oggi .t-l { position: relative; font-size: 40px; max-width: 11ch; }
+.giorno-oggi > .t-s { margin-top: 8px; }
+.anteprima { list-style: none; margin-top: 18px; counter-reset: es; }
+.anteprima li { counter-increment: es; display: flex; gap: 12px; padding: 9px 0; border-top: 1px solid var(--acciaio); font-size: 16px; font-weight: 600; }
+.anteprima li::before { content: counter(es); width: 18px; color: var(--ferro); font-weight: 800; font-stretch: 112%; }
+.altri-giorni { display: flex; gap: 8px; overflow-x: auto; margin: 18px -20px 12px; padding: 0 20px; scrollbar-width: none; }
+.altri-giorni::-webkit-scrollbar { display: none; }
+.chip-giorno { flex: none; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px 0 10px; border-radius: 24px; border: 0;
+  background: var(--gomma-2); color: var(--ferro); font-size: 14px; font-weight: 700; }
+.chip-giorno b { font-size: 20px; font-weight: 900; font-stretch: 125%; }
+.chip-giorno[aria-pressed="true"] { background: var(--magnesite); color: var(--gomma); }
+
+/* ============ Allenamento ============ */
+.all-testa { display: flex; align-items: center; gap: 12px; padding: 2px 0 10px; }
+.crono { font-size: 15px; font-weight: 800; font-stretch: 110%; color: var(--d15); }
+.fine-btn { min-height: 40px; font-size: 15px; padding: 0 14px; }
+.barra-es { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin-bottom: 16px; }
+.seg-es { height: 22px; border: 0; background: none; padding: 9px 0; touch-action: manipulation; }
+.seg-es::before { content: ""; display: block; height: 4px; border-radius: 2px; background: var(--acciaio); }
+.seg-es.fatto::before { background: var(--magnesite); }
+.seg-es.corrente::before { background: var(--d15); height: 6px; margin-top: -1px; }
+.promemoria { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0 14px; margin-bottom: 14px; border: 0; border-radius: var(--r);
+  background: var(--gomma-2); color: var(--magnesite); text-align: left; font-size: 16px; font-weight: 700; }
+.casella { width: 22px; height: 22px; border-radius: 4px; box-shadow: inset 0 0 0 2px var(--ferro); flex: none; }
+.promemoria.spuntato .casella { background: var(--d10); box-shadow: none; }
+.promemoria.spuntato .cresci { text-decoration: line-through; color: var(--ferro); }
+.es-testa { display: flex; align-items: flex-start; gap: 10px; }
+.es-titolo { font-size: 30px; }
+.es-testa .t-s { margin-top: 6px; }
+.rec-mini { display: flex; flex-direction: column; align-items: flex-end; padding-top: 4px; white-space: nowrap; }
+.rec-mini b { font-size: 15px; font-weight: 800; font-stretch: 110%; }
+.nota { margin-top: 6px; font-style: italic; }
+.pannello { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--acciaio); display: flex; flex-direction: column; }
+.pann-testa { align-items: baseline; }
+.kg-riga { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; margin-top: 14px; }
+.kg-centro { display: flex; justify-content: center; min-width: 0; }
+.kg-btn { background: none; border: 0; display: inline-flex; align-items: baseline; padding: 6px 4px; border-radius: 8px; touch-action: manipulation; }
+.kg-btn:active { background: var(--gomma-2); }
+.kg-val { display: inline-block; }
+.kg-input { width: 100%; max-width: 190px; text-align: center; background: var(--gomma-2); border: 0; border-radius: 8px; color: var(--magnesite); padding: 4px 0; outline: 2px solid var(--d15); }
+.viz-box { margin: 10px -6px 0; min-height: 0; }
+.viz-box svg { max-height: 104px; }
+.viz-meta { margin-top: 4px; min-height: 20px; }
+.reps-riga { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 14px; margin-top: 14px; }
+.reps { padding: 4px; }
+.reps .v { font-size: 30px; }
+.serie-fatta { margin-top: 14px; }
+.tessere { display: grid; gap: 6px; margin-top: 14px; }
+.tessera { border: 0; border-radius: var(--r); padding: 8px 8px 7px; box-shadow: inset 0 0 0 1.5px var(--acciaio); background: none; min-height: 58px;
+  display: flex; flex-direction: column; justify-content: space-between; text-align: left; transition: background .3s, box-shadow .3s; touch-action: manipulation; }
+.tessera .n { font-size: 12px; font-weight: 600; font-stretch: 75%; color: var(--ferro); display: flex; justify-content: space-between; align-items: center; }
+.tessera .w { font-size: 15px; font-weight: 800; font-stretch: 112%; color: var(--ferro); white-space: nowrap; }
+.tessera.fatta { background: var(--gomma-2); box-shadow: none; }
+.tessera.fatta .w, .tessera.cur .w { color: var(--magnesite); }
+.tessera.cur { box-shadow: inset 0 0 0 2px var(--magnesite); }
+.tessera .luci b { width: 6px; height: 6px; box-shadow: 0 0 5px rgba(241,242,238,.7); }
+.prossimo { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; margin-top: 14px; padding: 0 4px; border: 0; border-top: 1px solid var(--acciaio);
+  background: none; text-align: left; font-size: 16px; }
+.fatto-es, .finale { gap: 12px; }
+.finale .t-l { font-size: 40px; }
+
+/* ============ riepilogo ============ */
+.riepilogo { padding-top: 24px; display: flex; flex-direction: column; gap: 8px; }
+.tre-luci { display: flex; gap: 14px; margin-bottom: 18px; }
+.tre-luci b { width: 44px; height: 44px; border-radius: 50%; background: var(--magnesite); box-shadow: 0 0 26px 4px rgba(241,242,238,.45); }
+.riepilogo .t-l { font-size: 40px; }
+.numeri { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 18px; border-top: 1px solid var(--acciaio); }
+.numeri > div { padding: 14px 0 0; display: flex; flex-direction: column; }
+.numeri > div + div { padding-left: 14px; border-left: 1px solid var(--acciaio); }
+.numeri b { font-size: 28px; font-weight: 900; font-stretch: 122%; }
