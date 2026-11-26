@@ -25,11 +25,17 @@ test('ogni file elencato nel service worker esiste', async () => {
   deq(mancanti, []);
 });
 
-test('il service worker nuovo non prende il controllo a metà sessione', async () => {
+test('il service worker nuovo si attiva da solo, ma solo senza allenamento in corso', async () => {
   const s = await readFile('sw.js', 'utf8');
   const inizio = s.indexOf("addEventListener('install'");
   const install = s.slice(inizio, s.indexOf('self.addEventListener(', inizio + 1));
-  deq([install.includes('skipWaiting'), s.includes('clients.claim')], [false, false]);
+  deq([install.includes('allenamentoInCorso()'), install.includes('skipWaiting()')], [true, true]);
+});
+test("all'attivazione prende il controllo e ricarica le pagine aperte", async () => {
+  const s = await readFile('sw.js', 'utf8');
+  const inizio = s.indexOf("addEventListener('activate'");
+  const activate = s.slice(inizio, s.indexOf('self.addEventListener(', inizio + 1));
+  deq([activate.includes('clients.claim()'), activate.includes('.navigate(')], [true, true]);
 });
 test("il service worker si attiva quando glielo chiede l'app", async () => {
   const s = await readFile('sw.js', 'utf8');

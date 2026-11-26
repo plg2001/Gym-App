@@ -1,6 +1,6 @@
 // Service worker di Gym: l'app funziona anche senza rete.
 // A ogni pubblicazione cambia VERSIONE, così il telefono scarica i file nuovi.
-const VERSIONE = 'gym-v3';
+const VERSIONE = 'gym-v4';
 const FILE = [
   './',
   'index.html',
@@ -39,9 +39,31 @@ const FILE = [
   
 ];
 
+// C'è un allenamento in corso? (legge direttamente il database dell'app)
+function allenamentoInCorso() {
+  return new Promise(risolvi => {
+    let req;
+    try { req = indexedDB.open('gym'); } catch { risolvi(false); return; }
+    req.onupgradeneeded = () => { req.transaction.abort(); };   // database non ancora creato
+    req.onerror = () => risolvi(false);
+    req.onsuccess = () => {
+      const db = req.result;
+      try {
+        const conta = db.transaction('allenamenti', 'readonly').objectStore('allenamenti').index('stato').count('in_corso');
+        conta.onsuccess = () => { db.close(); risolvi(conta.result > 0); };
+        conta.onerror = () => { db.close(); risolvi(false); };
+      } catch { db.close(); risolvi(false); }
+    };
+  });
+}
+
+// Versione nuova: si attiva subito (iOS non la attiverebbe mai da sola),
+// ma se c'è un allenamento in corso aspetta che l'app lo chieda.
 self.addEventListener('install', (e) => {
-  // il nuovo service worker si attiva al prossimo avvio dell'app, mai a metà sessione
-  e.waitUntil(caches.open(VERSIONE).then(c => c.addAll(FILE.map(f => new Request(f, { cache: 'reload' })))));
+  e.waitUntil(caches.open(VERSIONE)
+    .then(c => c.addAll(FILE.map(f => new Request(f, { cache: 'reload' }))))
+    .then(() => allenamentoInCorso())
+    .then(inCorso => { if (!inCorso) self.skipWaiting(); }));
 });
 
 // l'app chiede di attivare la versione nuova solo quando non c'è un allenamento in corso
@@ -49,9 +71,17 @@ self.addEventListener('message', (e) => {
   if (e.data === 'aggiorna') self.skipWaiting();
 });
 
+// Attivata: cancella le versioni vecchie, prende il controllo e ricarica le pagine aperte,
+// così non restano mai pezzi di codice vecchio insieme a quello nuovo.
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys()
-    .then(chiavi => Promise.all(chiavi.filter(k => k !== VERSIONE).map(k => caches.delete(k)))));
+  const pronto = caches.keys()
+    .then(chiavi => Promise.all(chiavi.filter(k => k !== VERSIONE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim());
+  e.waitUntil(pronto);
+  // la ricarica parte fuori da waitUntil: la navigazione aspetta che l'attivazione sia finita,
+  // quindi aspettarla qui dentro bloccherebbe tutto
+  pronto.then(() => self.clients.matchAll({ type: 'window' }))
+    .then(finestre => finestre.forEach(f => f.navigate(f.url).catch(() => {})));
 });
 
 self.addEventListener('fetch', (e) => {
