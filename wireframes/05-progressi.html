@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WF 05 · Progressi esercizio</title><link rel="stylesheet" href="wf.css"></head>
+<body><div class="phone">
+  <div class="safe-top">safe area / status bar</div>
+
+  <div class="header">
+    <div class="icon">‹</div>
+    <div class="grow"><div class="label">Progressi</div><h1 style="font-size:20px">Panca piana ▾</h1></div>
+  </div>
+
+  <div class="content">
+    <div class="row" style="gap:8px">
+      <div class="box grow"><div class="label">Record</div><div class="big">87,5</div><div class="small">kg × 3 · 09/11</div></div>
+      <div class="box grow"><div class="label">1RM stimato</div><div class="big">95</div><div class="small">kg</div></div>
+      <div class="box grow"><div class="label">4 settimane</div><div class="big">+5</div><div class="small">kg ▲</div></div>
+    </div>
+
+    <div class="row" style="gap:6px"><span class="chip on">Carico max</span><span class="chip">Volume</span><span class="chip">1RM</span>
+      <div class="grow"></div><span class="chip">12 sett ▾</span></div>
+
+    <!-- grafico -->
+    <div class="box" style="height:200px;padding:8px 8px 20px 30px;position:relative">
+      <svg viewBox="0 0 300 170" width="100%" height="100%" preserveAspectRatio="none">
+        <g stroke="#ddd"><line x1="0" y1="20" x2="300" y2="20"/><line x1="0" y1="70" x2="300" y2="70"/><line x1="0" y1="120" x2="300" y2="120"/></g>
+        <polyline fill="none" stroke="#222" stroke-width="2.5" points="0,140 27,135 54,130 81,130 108,118 135,112 162,115 189,100 216,92 243,85 270,70 300,62"/>
+        <g fill="#222"><circle cx="0" cy="140" r="3"/><circle cx="108" cy="118" r="3"/><circle cx="216" cy="92" r="3"/><circle cx="300" cy="62" r="5"/></g>
+        <line x1="270" y1="0" x2="270" y2="170" stroke="#999" stroke-dasharray="3 3"/>
+      </svg>
+      <div class="small" style="position:absolute;left:4px;top:10px">90</div>
+      <div class="small" style="position:absolute;left:4px;bottom:24px">70</div>
+      <div class="small" style="position:absolute;left:30px;right:8px;bottom:2px;display:flex;justify-content:space-between"><span>S36</span><span>S40</span><span>S44</span><span>S48</span></div>
+    </div>
+    <div class="small">1 punto = miglior serie della settimana · tocca un punto per i dettagli</div>
+
+    <div class="label">Storico</div>
+    <div class="box" style="display:flex;flex-direction:column;gap:8px;padding:10px 12px">
+      <div class="row"><div class="grow"><b>Lun 23/11</b> <span class="small">· Giorno A</span></div><span class="small">80×6 · 80×6 · 80×5 · 77,5×6</span></div>
+      <hr class="sep">
+      <div class="row"><div class="grow"><b>Lun 16/11</b> <span class="small">· Giorno A</span></div><span class="small">80×5 · 77,5×6 · 77,5×6</span></div>
+      <hr class="sep">
+      <div class="row"><div class="grow"><b>Lun 09/11</b> <span class="small">· PR ★</span></div><span class="small">87,5×3 · 80×5 · 75×8</span></div>
+    </div>
+  </div>
+
+  <div class="tabbar">
+    <div>Allena</div><div>Scheda</div><div class="on">Progressi</div><div>Impost.</div>
+  </div>
+  <div class="safe-bottom">home indicator</div>
+</div></body></html>

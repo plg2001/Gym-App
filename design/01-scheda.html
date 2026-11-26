@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scheda</title><link rel="stylesheet" href="app.css"><script src="plates.js"></script>
+<style>
+  .head { display: flex; align-items: flex-end; justify-content: space-between; padding: 6px 0 14px; }
+  .ico { width: 44px; min-height: 44px; padding: 0; }
+  .ico svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+  .day { position: relative; border-radius: 10px; overflow: hidden; }
+  .day.open { background: var(--gomma-2); padding: 16px 16px 12px; }
+  .day .letter { position: absolute; right: -12px; top: -22px; font-size: 170px; font-weight: 900; font-stretch: 125%;
+    line-height: 1; color: transparent; -webkit-text-stroke: 1.5px rgba(243,191,27,.55); pointer-events: none; }
+  .day-h { position: relative; display: flex; align-items: flex-start; gap: 10px; }
+  .grip { color: var(--ferro); font-size: 18px; line-height: 1; padding-top: 4px; letter-spacing: -2px; }
+
+  .exs { position: relative; margin-top: 14px; }
+  .exr { display: grid; grid-template-columns: 18px 1fr auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--acciaio); }
+  .exr .nm { font-size: 16px; font-weight: 600; }
+  .exr .sr { font-size: 16px; font-weight: 800; font-stretch: 118%; text-align: right; }
+  .exr .sr small { display: block; font-size: 12px; font-weight: 500; font-stretch: 85%; color: var(--ferro); }
+  .add { display: block; width: 100%; margin-top: 4px; min-height: 46px; background: transparent; box-shadow: inset 0 0 0 1.5px var(--acciaio);
+    color: var(--ferro); font-size: 15px; font-weight: 700; border-style: dashed; }
+
+  .closed { display: grid; grid-template-columns: 18px 64px 1fr auto; gap: 8px; align-items: center; padding: 10px 4px 10px 0; border-bottom: 1px solid var(--acciaio); }
+  .closed .L { font-size: 40px; font-weight: 900; font-stretch: 125%; line-height: .9; color: var(--ferro); }
+  .closed .nm { font-size: 17px; font-weight: 800; font-stretch: 105%; }
+  .chev { color: var(--ferro); font-size: 22px; }
+  .newday { margin-top: 14px; color: var(--ferro); font-weight: 700; font-size: 15px; background: none; border: 0; text-align: left; padding: 6px 0; font-family: inherit; }
+  .go { margin-top: auto; margin-bottom: 14px; width: 100%; }
+</style></head>
+<body><div class="phone">
+  <div class="status"><span>9:41</span><i>●●● ▮</i></div>
+  <div class="scroll">
+    <div class="head">
+      <div><p class="t-s">La mia scheda</p><h1 class="t-l" style="font-size:30px">Forza inverno</h1></div>
+      <button class="btn ico" aria-label="Rinomina scheda"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg></button>
+    </div>
+
+    <section class="day open">
+      <span class="letter" aria-hidden="true">A</span>
+      <div class="day-h">
+        <div style="flex:1"><div class="t-m">Petto e tricipiti</div><div class="t-s" style="margin-top:4px">5 esercizi, circa 55 minuti</div></div>
+      </div>
+      <div class="exs">
+        <div class="exr"><span class="grip">⋮⋮</span><span class="nm">Panca piana</span><span class="sr">4×6</span></div>
+        <div class="exr"><span class="grip">⋮⋮</span><span class="nm">Panca inclinata manubri</span><span class="sr">3×10</span></div>
+        <div class="exr"><span class="grip">⋮⋮</span><span class="nm">Croci ai cavi</span><span class="sr">3×12</span></div>
+        <div class="exr"><span class="grip">⋮⋮</span><span class="nm">French press</span><span class="sr">3×10</span></div>
+        <div class="exr"><span class="grip">⋮⋮</span><span class="nm">Pushdown alla corda</span><span class="sr">3×12</span></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:4px;position:relative"><button class="btn add" style="margin:0;flex:1">+ Aggiungi esercizio</button><button class="btn ico" aria-label="Opzioni del giorno" style="min-height:46px;width:52px">⋯</button></div>
+    </section>
+
+    <div class="closed" style="margin-top:6px"><span class="grip">⋮⋮</span><span class="L">B</span>
+      <div><div class="nm">Dorso e bicipiti</div><div class="t-s">6 esercizi, ultima mercoledì</div></div><span class="chev">›</span></div>
+    <div class="closed"><span class="grip">⋮⋮</span><span class="L">C</span>
+      <div><div class="nm">Gambe e spalle</div><div class="t-s">5 esercizi, ultima venerdì</div></div><span class="chev">›</span></div>
+    <button class="newday">+ Nuovo giorno</button>
+
+    <button class="btn btn-main go">Allena il giorno A</button>
+  </div>
+  <nav class="tabs">
+    <a data-i="allena">Allena</a><a class="on" data-i="scheda">Scheda</a><a data-i="progressi">Progressi</a><a data-i="impostazioni">Impostazioni</a>
+  </nav>
+  <div class="home"></div>
+</div></body></html>

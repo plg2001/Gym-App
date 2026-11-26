@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carico · proposta grafica</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<style>
+  :root { --magnesite: #F1F2EE; --ferro: #8C929C; --acciaio: #3A3F48; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0E0F11; color: var(--magnesite); font-family: Archivo, sans-serif; padding: 48px 40px 60px; }
+  header { max-width: 880px; margin-bottom: 44px; }
+  h1 { font-size: clamp(56px, 9vw, 120px); font-weight: 900; font-stretch: 125%; letter-spacing: -.045em; line-height: .85; }
+  .lead { margin-top: 18px; font-size: 18px; line-height: 1.45; color: #c6c9ce; max-width: 62ch; }
+  .sw { display: flex; gap: 10px; margin-top: 24px; flex-wrap: wrap; }
+  .sw span { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ferro); }
+  .sw i { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 4px rgba(0,0,0,.25); }
+  .grid { display: flex; gap: 48px; overflow-x: auto; padding: 24px 8px 24px; }
+  figure { flex: none; width: 412px; }
+  iframe { width: 412px; height: 892px; border: 0; display: block; background: transparent; }
+  figcaption { margin-top: 6px; padding: 0 12px; }
+  figcaption b { font-size: 20px; font-weight: 900; font-stretch: 120%; }
+  figcaption p { font-size: 14px; color: var(--ferro); line-height: 1.4; margin-top: 4px; max-width: 46ch; }
+  figcaption a { color: var(--magnesite); }
+</style></head>
+<body>
+<header>
+  <h1>Carico</h1>
+  <p class="lead">La pedana da gara dentro il telefono. Il pavimento è gomma a scaglie, il testo è magnesite. Il colore appare solo dove significa un peso: rosso 25, blu 20, giallo 15, verde 10, bianco 5. Ogni carico si vede come un bilanciere già montato. Quando chiudi una serie si accendono tre luci bianche, come quando i giudici danno l'alzata valida.</p>
+  <div class="sw">
+    <span><i style="background:#D9262E"></i>25 kg</span><span><i style="background:#1F58CC"></i>20 kg</span>
+    <span><i style="background:#F3BF1B"></i>15 kg</span><span><i style="background:#1E9B53"></i>10 kg</span>
+    <span><i style="background:#F1F2EE"></i>5 kg</span><span><i style="background:#1D1F23;box-shadow:inset 0 0 0 2px #3A3F48"></i>Gomma</span>
+  </div>
+</header>
+
+<div class="grid">
+  <figure><iframe src="03-allenamento.html" scrolling="no" title="Allenamento"></iframe>
+    <figcaption><b>Allenamento di oggi</b><p>La serie che stai facendo occupa metà schermo. Il bilanciere si ricarica a ogni +/−. Prova a toccare <i>Serie fatta</i>. <a href="03-allenamento.html">Apri</a></p></figcaption></figure>
+  <figure><iframe src="05-progressi.html" scrolling="no" title="Progressi"></iframe>
+    <figcaption><b>Progressi</b><p>Il record personale è montato sul bilanciere. Il punto rosso nel grafico è la settimana del record. <a href="05-progressi.html">Apri</a></p></figcaption></figure>
+  <figure><iframe src="01-scheda.html" scrolling="no" title="Scheda"></iframe>
+    <figcaption><b>Scheda</b><p>La lettera del giorno fa da segnaletica. Trascina i puntini per riordinare. <a href="01-scheda.html">Apri</a></p></figcaption></figure>
+  <figure><iframe src="02-modifica-esercizio.html" scrolling="no" title="Modifica esercizio"></iframe>
+    <figcaption><b>Modifica esercizio</b><p>Numeri grandi e pochi tocchi. Il salto di peso usa i colori dei dischi. <a href="02-modifica-esercizio.html">Apri</a></p></figcaption></figure>
+  <figure><iframe src="06-impostazioni.html" scrolling="no" title="Impostazioni"></iframe>
+    <figcaption><b>Impostazioni</b><p>Il backup sta in cima e ti avvisa quando è vecchio. Il peso del bilanciere serve a calcolare i dischi. <a href="06-impostazioni.html">Apri</a></p></figcaption></figure>
+</div>
+</body></html>

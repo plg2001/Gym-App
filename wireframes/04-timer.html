@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WF 04 · Timer di recupero</title><link rel="stylesheet" href="wf.css"></head>
+<body><div class="phone">
+  <div class="safe-top">safe area / status bar</div>
+
+  <!-- allenamento sotto, attenuato -->
+  <div style="flex:1;position:relative">
+    <div style="padding:12px 16px;color:#bbb">
+      <div class="label">Oggi · A · Petto / Tricipiti</div>
+      <div style="font-size:20px;font-weight:700;margin-top:6px">Panca piana</div>
+      <div style="margin-top:12px;height:52px;border:1.5px solid #ddd"></div>
+      <div style="margin-top:8px;height:52px;border:1.5px solid #ddd"></div>
+    </div>
+
+    <!-- foglio timer (bottom sheet a tutta altezza) -->
+    <div style="position:absolute;inset:60px 0 0 0;background:#fff;border-top:2px solid #222;display:flex;flex-direction:column;padding:12px 16px 16px;gap:14px">
+      <div style="width:44px;height:5px;background:#999;margin:0 auto"></div>
+      <div class="row"><div class="label grow">Recupero · serie 2 di 4 fatta</div><div class="icon">✕</div></div>
+
+      <!-- anello/progresso -->
+      <div style="align-self:center;width:260px;height:260px;border:10px solid #ddd;border-radius:50%;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center">
+        <div style="position:absolute;inset:-10px;border-radius:50%;border:10px solid transparent;border-top-color:#222;border-right-color:#222"></div>
+        <div class="huge" style="font-size:72px">1:42</div>
+        <div class="small">di 2:30</div>
+      </div>
+
+      <div class="row"><div class="btn grow">−15 s</div><div class="btn grow">+15 s</div></div>
+
+      <div class="box row"><div class="grow"><div class="label">Prossima serie</div><b>Serie 3 · 82,5 kg × 6</b>
+        <div class="small">ultima volta 80 × 5</div></div></div>
+
+      <div class="grow"></div>
+      <div class="btn primary">Salta recupero</div>
+      <div class="box dashed small">A fine timer: vibrazione + suono + notifica. Tocca fuori / trascina giù per tornare alla scheda (il timer resta visibile come barra in alto).</div>
+    </div>
+  </div>
+
+  <div class="safe-bottom">home indicator</div>
+</div></body></html>

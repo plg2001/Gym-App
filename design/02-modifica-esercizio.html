@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modifica esercizio</title><link rel="stylesheet" href="app.css"><script src="plates.js"></script>
+<style>
+  .nav { display: flex; align-items: center; justify-content: space-between; padding: 8px 0 14px; }
+  .back { background: none; border: 0; color: var(--magnesite); font: inherit; font-size: 16px; font-weight: 700; padding: 8px 0; }
+  .name { width: 100%; background: transparent; border: 0; border-bottom: 2px solid var(--magnesite); color: var(--magnesite);
+    font-family: inherit; font-size: 34px; font-weight: 900; font-stretch: 125%; letter-spacing: -.02em; padding: 4px 0 8px; outline: none; }
+  .f { margin-top: 22px; }
+  .f > .t-s { margin-bottom: 8px; display: block; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .step { background: var(--gomma-2); border-radius: var(--r); padding: 10px 6px; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
+  .step button { background: none; border: 0; color: var(--magnesite); font-size: 26px; height: 52px; font-family: inherit; }
+  .step .v { text-align: center; font-size: 44px; font-weight: 900; font-stretch: 125%; line-height: 1; }
+  .step .v small { display: block; font-size: 12px; font-weight: 600; font-stretch: 80%; color: var(--ferro); margin-top: 4px; }
+  .seg { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--gomma-2); border-radius: var(--r); padding: 4px; gap: 4px; }
+  .seg button { min-height: 48px; border: 0; border-radius: 4px; background: transparent; color: var(--ferro); font-family: inherit;
+    font-size: 16px; font-weight: 800; font-stretch: 110%; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .seg button.on { background: var(--magnesite); color: var(--gomma); }
+  .seg.four { grid-template-columns: repeat(4, 1fr); }
+  .seg.words button { font-size: 15px; font-stretch: 80%; }
+  .note { width: 100%; background: var(--gomma-2); border: 0; border-radius: var(--r); color: var(--magnesite); font-family: inherit; font-size: 15px; padding: 14px; resize: none; height: 56px; }
+  .bottom { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 8px; padding-bottom: 14px; }
+  .del { color: #ff6b70; }
+</style></head>
+<body><div class="phone">
+  <div class="status"><span>9:41</span><i>●●● ▮</i></div>
+  <div class="scroll">
+    <div class="nav"><button class="back">‹ Giorno A</button><span class="t-s">1 di 5</span></div>
+
+    <label class="t-s" for="nm">Esercizio</label>
+    <input class="name" id="nm" value="Panca piana">
+
+    <div class="f"><span class="t-s">Attrezzo</span>
+      <div class="seg four words"><button class="on">Bilanciere</button><button>Manubri</button><button>Macchina</button><button>Corpo</button></div>
+      <p class="t-s" style="margin-top:8px">Con il bilanciere l'app ti mostra i dischi da caricare</p></div>
+
+    <div class="f pair">
+      <div><span class="t-s">Serie</span>
+        <div class="step"><button aria-label="Meno serie">−</button><span class="v">4</span><button aria-label="Più serie">+</button></div></div>
+      <div><span class="t-s">Ripetizioni</span>
+        <div class="step"><button aria-label="Meno ripetizioni">−</button><span class="v">6</span><button aria-label="Più ripetizioni">+</button></div></div>
+    </div>
+
+    <div class="f"><span class="t-s">Salto di peso con + e −</span>
+      <div class="seg four">
+        <button><i class="plate-dot" style="background:var(--d125)"></i>1,25</button>
+        <button class="on"><i class="plate-dot" style="background:var(--d25)"></i>2,5</button>
+        <button><i class="plate-dot" style="background:var(--d5)"></i>5</button>
+        <button>1</button>
+      </div>
+</div>
+
+    <div class="f"><span class="t-s">Note</span><textarea class="note">Presa media, fermo al petto</textarea></div>
+
+    <div class="bottom">
+      <button class="btn">Duplica</button>
+      <button class="btn del">Elimina</button>
+      <button class="btn btn-main" style="min-height:56px">Salva</button>
+    </div>
+  </div>
+  <div class="home"></div>
+</div></body></html>

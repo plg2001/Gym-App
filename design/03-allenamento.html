@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Allenamento di oggi</title><link rel="stylesheet" href="app.css"><script src="plates.js"></script>
+<style>
+  .top { display: flex; align-items: center; gap: 12px; padding: 6px 0 12px; }
+  .chrono { font-size: 15px; font-weight: 700; font-stretch: 110%; color: var(--d15); }
+  .fine { min-height: 40px; font-size: 15px; padding: 0 14px; }
+  .prog { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 16px; }
+  .prog i { height: 4px; border-radius: 2px; background: var(--acciaio); }
+  .prog i.on { background: var(--magnesite); }
+
+  .ex { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+  .target { margin-top: 8px; }
+
+  .panel { margin-top: 18px; padding: 16px 0 8px; border-top: 1px solid var(--acciaio); }
+  .panel-h { display: flex; justify-content: space-between; align-items: baseline; }
+  .last b { color: var(--magnesite); font-weight: 700; }
+
+  .kgrow { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; margin-top: 14px; }
+  .kgval { text-align: center; cursor: text; }
+  .kgval .t-xl { display: inline-block; transition: transform .25s var(--ease-out); }
+  .bump { animation: bump .28s var(--ease-out); }
+  @keyframes bump { 40% { transform: scale(1.06); } }
+
+  .barbell { margin: 10px -6px 0; height: 100px; }
+  .barbell .pl { transform-box: fill-box; transform-origin: center; animation: plate .35s var(--ease-out) both; }
+  @keyframes plate { from { transform: scaleY(.2); opacity: 0; } }
+  .meta { display: flex; justify-content: space-between; align-items: center; margin-top: 2px; }
+
+  .reps { display: flex; align-items: center; justify-content: space-between; margin-top: 16px;
+    background: var(--gomma-2); border-radius: var(--r); padding: 6px; }
+  .reps .btn { width: 52px; min-height: 52px; padding: 0; font-size: 26px; font-weight: 500; background: transparent; box-shadow: none; }
+  .reps .v { font-size: 30px; font-weight: 900; font-stretch: 125%; }
+
+  .done-btn { margin-top: 14px; width: 100%; }
+  .done-btn svg { width: 24px; height: 24px; stroke: currentColor; stroke-width: 3; fill: none; }
+
+  .sets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 14px; }
+  .set { border-radius: var(--r); padding: 8px 8px 7px; box-shadow: inset 0 0 0 1.5px var(--acciaio); min-height: 58px;
+    display: flex; flex-direction: column; justify-content: space-between; transition: background .3s, box-shadow .3s; }
+  .set .n { font-size: 12px; font-weight: 600; font-stretch: 75%; color: var(--ferro); display: flex; justify-content: space-between; align-items: center; }
+  .set .w { font-size: 15px; font-weight: 800; font-stretch: 112%; color: var(--ferro); }
+  .set.done { background: var(--gomma-2); box-shadow: none; }
+  .set.done .w { color: var(--magnesite); }
+  .set.cur { box-shadow: inset 0 0 0 2px var(--magnesite); }
+  .set.cur .w { color: var(--magnesite); }
+  .set .lights b { width: 6px; height: 6px; box-shadow: 0 0 5px rgba(241,242,238,.7); }
+
+  /* luci dei giudici: tre luci bianche = alzata valida */
+  .judge { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+    background: rgba(14,15,17,.92); opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .judge.show { opacity: 1; }
+  .judge .row3 { display: flex; gap: 22px; }
+  .judge .row3 b { width: 78px; height: 78px; border-radius: 50%; background: var(--magnesite); transform: scale(0);
+    box-shadow: 0 0 40px 6px rgba(241,242,238,.55), inset 0 -8px 16px rgba(0,0,0,.15); }
+  .judge.show .row3 b { animation: light .32s var(--ease-out) forwards; }
+  .judge.show .row3 b:nth-child(2) { animation-delay: .09s; }
+  .judge.show .row3 b:nth-child(3) { animation-delay: .18s; }
+  @keyframes light { 0% { transform: scale(0); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  .judge p { text-align: center; }
+</style></head>
+<body><div class="phone">
+  <div class="status"><span>9:41</span><i>●●● ▮</i></div>
+  <div class="scroll">
+    <div class="top">
+      <div style="flex:1"><div class="t-lab">Giorno A, petto e tricipiti</div></div>
+      <span class="chrono">24:10</span>
+      <button class="btn fine">Fine</button>
+    </div>
+    <div class="prog"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+
+    <div class="ex"><h1 class="t-l">Panca<br>piana</h1>
+      <div class="t-s" style="text-align:right">Record<br><b style="color:var(--magnesite);font-weight:800">87,5 kg</b></div></div>
+    <p class="t-s target">4 serie da 6</p>
+
+    <section class="panel">
+      <div class="panel-h">
+        <span class="t-m" id="serieTit">Serie 2 di 4</span>
+        <span class="t-s last">La volta scorsa <b>80 × 6</b></span>
+      </div>
+
+      <div class="kgrow">
+        <button class="btn btn-round" id="minus" aria-label="Togli 2,5 kg">−</button>
+        <div class="kgval"><span class="t-xl" id="kg">82,5</span><span class="unit" style="font-size:20px">kg</span></div>
+        <button class="btn btn-round" id="plus" aria-label="Aggiungi 2,5 kg">+</button>
+      </div>
+
+      <div class="barbell" id="bar" data-kg="82.5"></div>
+      <div class="meta"><span class="t-s barbell-label"></span><span class="t-s up" id="delta">+2,5 kg</span></div>
+
+      <div class="reps">
+        <button class="btn" id="rmin" aria-label="Una ripetizione in meno">−</button>
+        <span><span class="v" id="reps">6</span> <span class="t-s">ripetizioni</span></span>
+        <button class="btn" id="rplus" aria-label="Una ripetizione in più">+</button>
+      </div>
+
+      <button class="btn btn-main done-btn" id="done"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6"/></svg>Serie fatta</button>
+    </section>
+
+    <div class="sets" id="sets">
+      <div class="set done"><span class="n">1 <span class="lights"><b></b><b></b><b></b></span></span><span class="w">82,5×6</span></div>
+      <div class="set cur"><span class="n">2</span><span class="w">82,5×6</span></div>
+      <div class="set"><span class="n">3</span><span class="w">82,5×6</span></div>
+      <div class="set"><span class="n">4</span><span class="w">82,5×6</span></div>
+    </div>
+  </div>
+
+  <nav class="tabs">
+    <a class="on" data-i="allena">Allena</a><a data-i="scheda">Scheda</a><a data-i="progressi">Progressi</a><a data-i="impostazioni">Impostazioni</a>
+  </nav>
+  <div class="home"></div>
+
+  <div class="judge" id="judge" aria-live="polite">
+    <div class="row3"><b></b><b></b><b></b></div>
+    <p><span class="t-l" id="jt">Alzata valida</span><br><span class="t-s" id="js">Prossima: serie 3</span></p>
+  </div>
+</div>
+
+<script>
+  let kg = 82.5, reps = 6, cur = 2;
+  const last = 80;
+  const $ = id => document.getElementById(id);
+  const fmt = n => String(n).replace(".", ",");
+  function paint() {
+    $("kg").textContent = fmt(kg);
+    $("kg").classList.remove("bump"); void $("kg").offsetWidth; $("kg").classList.add("bump");
+    $("bar").dataset.kg = kg; renderBarbells();
+    const d = kg - last;
+    $("delta").textContent = d === 0 ? "Uguale all'ultima volta" : (d > 0 ? "+" : "−") + fmt(Math.abs(d)) + " kg";
+    $("delta").className = "t-s " + (d > 0 ? "up" : d < 0 ? "down" : "");
+    $("reps").textContent = reps;
+    const c = $("sets").children[cur - 1]; if (c) c.querySelector(".w").textContent = fmt(kg) + "×" + reps;
+  }
+  $("plus").onclick = () => { kg += 2.5; paint(); };
+  $("minus").onclick = () => { kg = Math.max(20, kg - 2.5); paint(); };
+  $("rplus").onclick = () => { reps++; paint(); };
+  $("rmin").onclick = () => { reps = Math.max(0, reps - 1); paint(); };
+  $("done").onclick = () => {
+    if (cur > 4) return;
+    navigator.vibrate?.(60);
+    $("jt").textContent = "Serie " + cur + " valida";
+    $("js").textContent = cur < 4 ? "Prossima: serie " + (cur + 1) : "Esercizio completato";
+    $("judge").classList.add("show");
+    setTimeout(() => {
+      $("judge").classList.remove("show");
+      const tiles = $("sets").children;
+      tiles[cur - 1].className = "set done";
+      tiles[cur - 1].querySelector(".n").innerHTML = cur + ' <span class="lights"><b></b><b></b><b></b></span>';
+      cur++;
+      if (tiles[cur - 1]) { tiles[cur - 1].className = "set cur"; $("serieTit").textContent = "Serie " + cur + " di 4"; paint(); }
+      else { $("serieTit").textContent = "Esercizio completato"; }
+    }, 1300);
+  };
+</script>
+</body></html>

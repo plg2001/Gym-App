@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Impostazioni</title><link rel="stylesheet" href="app.css"><script src="plates.js"></script>
+<style>
+  h1 { padding: 6px 0 14px; }
+  .backup { border-radius: 10px; padding: 18px 16px 16px; background: var(--gomma-2); position: relative; overflow: hidden; }
+  .backup::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--d15); }
+  .warn { display: block; }
+  .warn b { display: block; font-size: 38px; font-weight: 900; font-stretch: 125%; color: var(--d15); line-height: 1; white-space: nowrap; }
+  .nums { display: grid; grid-template-columns: repeat(3, 1fr); margin: 14px 0; }
+  .nums b { display: block; font-size: 24px; font-weight: 900; font-stretch: 122%; }
+  .backup .btn { width: 100%; }
+  .backup .btn + .btn { margin-top: 8px; }
+
+  .list { margin-top: 22px; }
+  .li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--acciaio); font-size: 16px; font-weight: 600; }
+  .val { font-size: 16px; font-weight: 800; font-stretch: 115%; color: var(--ferro); }
+  .tog { width: 52px; height: 32px; border-radius: 16px; background: var(--d10); position: relative; flex: none; }
+  .tog::after { content: ""; position: absolute; right: 3px; top: 3px; width: 26px; height: 26px; border-radius: 50%; background: var(--magnesite); }
+  .tog.off { background: var(--acciaio); } .tog.off::after { right: auto; left: 3px; }
+  .danger { margin-top: auto; margin-bottom: 14px; background: none; border: 0; color: #ff6b70; font-family: inherit; font-size: 15px; font-weight: 700; text-align: left; padding: 8px 0; }
+</style></head>
+<body><div class="phone">
+  <div class="status"><span>9:41</span><i>●●● ▮</i></div>
+  <div class="scroll">
+    <h1 class="t-l">Impostazioni</h1>
+
+    <section class="backup">
+      <div class="warn"><b>14 giorni</b><span class="t-s">dall'ultimo backup, è ora di farne uno</span></div>
+      <div class="nums">
+        <div><b>38</b><span class="t-s">allenamenti</span></div>
+        <div><b>1.240</b><span class="t-s">serie</span></div>
+        <div><b>3</b><span class="t-s">giorni</span></div>
+      </div>
+      <button class="btn btn-main">Esporta backup</button>
+      <button class="btn">Importa backup</button>
+      <p class="t-s" style="margin-top:10px">Salva il file su iCloud Drive.</p>
+    </section>
+
+    <div class="list">
+      <div class="li">Peso del bilanciere<span class="val">20 kg</span></div>
+      <div class="li">Salto di peso predefinito<span class="val">2,5 kg</span></div>
+      <div class="li">Vibrazione su serie fatta<span class="tog"></span></div>
+      <div class="li">Schermo sempre acceso<span class="tog off"></span></div>
+    </div>
+
+    <button class="danger">Cancella tutti i dati</button>
+  </div>
+  <nav class="tabs">
+    <a data-i="allena">Allena</a><a data-i="scheda">Scheda</a><a data-i="progressi">Progressi</a><a class="on" data-i="impostazioni">Impostazioni</a>
+  </nav>
+  <div class="home"></div>
+</div></body></html>

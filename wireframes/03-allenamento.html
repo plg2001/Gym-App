@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WF 03 · Allenamento di oggi</title><link rel="stylesheet" href="wf.css">
+<style>
+  .set { display:grid; grid-template-columns: 22px 64px 1fr 64px 52px; gap:6px; align-items:center; }
+  .set .prev { font-size:11px; color:#666; line-height:1.3; }
+  .kg { display:flex; } .kg .btn { min-height:52px; width:36px; border-width:1.5px; font-size:13px; }
+  .kg .v { flex:1; border-top:1.5px solid #444; border-bottom:1.5px solid #444; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:18px; }
+  .reps { border:1.5px solid #444; height:52px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:18px; }
+  .check { width:52px; height:52px; border:2px solid #222; display:flex; align-items:center; justify-content:center; font-size:22px; }
+  .done .check { background:#222; color:#fff; } .done { opacity:.55; }
+  .cur { outline:2px solid #222; outline-offset:4px; }
+</style></head>
+<body><div class="phone">
+  <div class="safe-top">safe area / status bar</div>
+
+  <div class="header" style="padding-bottom:6px">
+    <div class="grow"><div class="label">Oggi · gio 26/11 · 00:24:10</div><h1 style="font-size:18px">A · Petto / Tricipiti</h1></div>
+    <div class="btn" style="min-height:40px">Fine</div>
+  </div>
+  <!-- selettore giorno -->
+  <div class="row" style="padding:0 16px 8px;gap:6px">
+    <span class="chip on">A</span><span class="chip">B</span><span class="chip">C</span>
+    <div class="grow"></div><span class="small">esercizio 1/5 ▮▯▯▯▯</span>
+  </div>
+
+  <div class="content" style="gap:10px">
+    <div class="box filled">
+      <div class="row"><div class="grow"><div class="big" style="font-size:22px">Panca piana</div>
+        <div class="small">target 4 × 6 · rec. 2'30" · PR 87,5 kg</div></div><div class="icon">⋯</div></div>
+    </div>
+
+    <div class="set label" style="font-size:9px"><span>#</span><span>Ultima</span><span style="text-align:center">kg</span><span style="text-align:center">Rip</span><span></span></div>
+
+    <div class="set done"><span>1</span><span class="prev">80 × 6<br>23/11</span>
+      <div class="kg"><div class="btn">−</div><div class="v">82,5</div><div class="btn">+</div></div><div class="reps">6</div><div class="check">✓</div></div>
+
+    <div class="set cur"><span>2</span><span class="prev">80 × 6<br>▲ +2,5</span>
+      <div class="kg"><div class="btn">−</div><div class="v">82,5</div><div class="btn">+</div></div><div class="reps">6</div><div class="check"> </div></div>
+
+    <div class="set"><span>3</span><span class="prev">80 × 5</span>
+      <div class="kg"><div class="btn">−</div><div class="v" style="color:#999">82,5</div><div class="btn">+</div></div><div class="reps" style="color:#999">6</div><div class="check"> </div></div>
+
+    <div class="set"><span>4</span><span class="prev">77,5 × 6</span>
+      <div class="kg"><div class="btn">−</div><div class="v" style="color:#999">82,5</div><div class="btn">+</div></div><div class="reps" style="color:#999">6</div><div class="check"> </div></div>
+
+    <div class="row small" style="gap:10px"><span>+ serie</span><span>· tocca kg → tastierino numerico · +/− = 2,5 kg</span></div>
+
+    <div class="box dashed small">Valori grigi = precompilati dall'ultima volta. ✓ salva la serie e avvia il timer.</div>
+
+    <div class="grow"></div>
+    <div class="box row"><div class="grow"><div class="label">Prossimo</div><b>Panca inclinata manubri</b> <span class="small">3×10</span></div><div class="icon">›</div></div>
+    <div class="row"><div class="btn sq">‹</div><div class="btn primary grow" style="min-height:52px">Esercizio successivo ›</div></div>
+  </div>
+
+  <div class="tabbar">
+    <div class="on">Allena</div><div>Scheda</div><div>Progressi</div><div>Impost.</div>
+  </div>
+  <div class="safe-bottom">home indicator</div>
+</div></body></html>

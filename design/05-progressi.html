@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Progressi</title><link rel="stylesheet" href="app.css"><script src="plates.js"></script>
+<style>
+  .pick { display: flex; align-items: center; gap: 8px; padding: 10px 0 4px; background: none; border: 0; color: var(--magnesite); font-family: inherit; }
+  .pick span { font-size: 26px; font-weight: 900; font-stretch: 125%; letter-spacing: -.02em; }
+  .pick i { font-style: normal; color: var(--ferro); font-size: 18px; }
+
+  .pr { position: relative; margin-top: 12px; }
+  .pr .lab { display: flex; align-items: center; gap: 8px; }
+  .pr .big { font-size: 96px; font-weight: 900; font-stretch: 125%; line-height: .82; letter-spacing: -.045em; margin-top: 8px; }
+  .pr .big .unit { font-size: 26px; }
+  .pr .barbell { margin: 10px -6px 0; height: 70px; opacity: .95; }
+  .pr .barbell svg { height: 70px; }
+
+  .stats { display: grid; grid-template-columns: 1fr 1fr; margin-top: 10px; border-top: 1px solid var(--acciaio); }
+  .stats > div { padding: 12px 0 2px; }
+  .stats > div + div { padding-left: 16px; border-left: 1px solid var(--acciaio); }
+  .stats b { display: block; font-size: 26px; font-weight: 900; font-stretch: 125%; margin-top: 2px; }
+
+  .seg { display: flex; gap: 6px; margin-top: 18px; }
+  .seg button { flex: 1; min-height: 38px; border: 0; border-radius: 19px; background: var(--gomma-2); color: var(--ferro);
+    font-family: inherit; font-size: 13px; font-weight: 700; font-stretch: 95%; }
+  .seg button.on { background: var(--magnesite); color: var(--gomma); }
+
+  .chart { margin-top: 12px; height: 168px; position: relative; }
+  .chart svg { width: 100%; height: 100%; overflow: visible; }
+  .line { stroke-dasharray: 600; stroke-dashoffset: 600; animation: draw 1.1s .15s var(--ease-out) forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+
+  .hist { margin-top: 8px; }
+  .hr { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--acciaio); }
+  .hr .d { font-size: 13px; font-weight: 600; font-stretch: 80%; color: var(--ferro); line-height: 1.15; }
+  .hr .d b { display: block; font-size: 20px; font-weight: 900; font-stretch: 120%; color: var(--magnesite); }
+  .hr .s { font-size: 13px; color: var(--ferro); line-height: 1.35; }
+  .hr .top { font-size: 18px; font-weight: 900; font-stretch: 120%; text-align: right; white-space: nowrap; }
+</style></head>
+<body><div class="phone">
+  <div class="status"><span>9:41</span><i>●●● ▮</i></div>
+  <div class="scroll">
+    <button class="pick"><span>Panca piana</span><i>⌄</i></button>
+
+    <section class="pr">
+      <div class="lab"><span class="lights"><b></b><b></b><b></b></span><span class="t-s">Record personale, 3 ripetizioni il 9 novembre</span></div>
+      <div class="big">87,5<span class="unit">kg</span></div>
+      <div class="barbell" data-kg="87.5"></div>
+    </section>
+
+    <div class="stats">
+      <div><span class="t-s">Massimale stimato</span><b>95 kg</b></div>
+      <div><span class="t-s">Ultime 4 settimane</span><b class="up">+5 kg</b></div>
+    </div>
+
+    <div class="seg"><button class="on">Carico massimo</button><button>Volume</button><button>Massimale</button></div>
+
+    <div class="chart">
+      <svg viewBox="0 0 350 168" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F1F2EE" stop-opacity=".22"/><stop offset="1" stop-color="#F1F2EE" stop-opacity="0"/></linearGradient>
+        </defs>
+        <g stroke="#3A3F48" stroke-width="1"><line x1="0" y1="20" x2="350" y2="20"/><line x1="0" y1="75" x2="350" y2="75"/><line x1="0" y1="130" x2="350" y2="130"/></g>
+        <g fill="#8C929C" font-size="11" font-family="Archivo" font-weight="600"><text x="0" y="15">90</text><text x="0" y="70">80</text><text x="0" y="125">70</text>
+          <text x="22" y="164">set</text><text x="140" y="164">ott</text><text x="262" y="164">nov</text></g>
+        <path d="M24 140 L52 134 L80 128 L108 129 L136 112 L164 106 L192 110 L220 92 L248 86 L276 75 L304 34 L332 62 L332 168 L24 168Z" fill="url(#ar)"/>
+        <path class="line" d="M24 140 L52 134 L80 128 L108 129 L136 112 L164 106 L192 110 L220 92 L248 86 L276 75 L304 34 L332 62" fill="none" stroke="#F1F2EE" stroke-width="3" stroke-linejoin="round"/>
+        <g fill="#1D1F23" stroke="#F1F2EE" stroke-width="2.5"><circle cx="220" cy="92" r="4"/><circle cx="276" cy="75" r="4"/><circle cx="332" cy="62" r="5"/></g>
+        <circle cx="304" cy="34" r="7" fill="#D9262E" stroke="#1D1F23" stroke-width="3"/>
+        <text x="304" y="20" fill="#F1F2EE" font-size="12" font-family="Archivo" font-weight="800" text-anchor="middle">87,5</text>
+      </svg>
+    </div>
+
+    <div class="hist">
+      <div class="hr"><span class="d">lun<b>23</b></span><span class="s">80×6, 80×6, 80×5, 77,5×6</span><span class="top">80</span></div>
+      <div class="hr"><span class="d">lun<b>16</b></span><span class="s">80×5, 77,5×6, 77,5×6</span><span class="top">80</span></div>
+    </div>
+  </div>
+  <nav class="tabs">
+    <a data-i="allena">Allena</a><a data-i="scheda">Scheda</a><a class="on" data-i="progressi">Progressi</a><a data-i="impostazioni">Impostazioni</a>
+  </nav>
+  <div class="home"></div>
+</div></body></html>

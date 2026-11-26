@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gym App · Wireframe</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #e9e9e9; font-family: ui-monospace, Menlo, Consolas, monospace; color: #222; padding: 24px; }
+  h1 { font-size: 20px; } p.lead { font-size: 12px; color: #666; margin: 6px 0 24px; max-width: 900px; }
+  .grid { display: flex; gap: 28px; overflow-x: auto; padding-bottom: 16px; }
+  figure { flex: none; width: 394px; }
+  figcaption { font-size: 13px; font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; }
+  figcaption a { color: #555; font-weight: 400; }
+  iframe { width: 394px; height: 848px; border: 0; background: #fff; display: block; }
+  ul { font-size: 11px; color: #555; margin: 10px 0 0 16px; line-height: 1.5; }
+  .flow { font-size: 12px; background: #fff; border: 1.5px solid #444; padding: 12px; margin-bottom: 24px; max-width: 900px; }
+</style></head>
+<body>
+<h1>Gym App — Wireframe v1</h1>
+<p class="lead">Solo struttura e gerarchia, scala di grigi. Formato iPhone 390×844, linee tratteggiate = safe area. Nessuno stile definitivo: tipografia, colori e animazioni arrivano in Fase 4.</p>
+<div class="flow"><b>Flusso:</b> Scheda → (tocca esercizio) Modifica esercizio · Allena → ✓ su una serie → Timer recupero → torna ad Allena → Fine · Progressi → scegli esercizio · Impostazioni → Esporta/Importa backup<br>
+<b>Navigazione:</b> tab bar fissa in basso (4 voci), raggiungibile col pollice.</div>
+
+<div class="grid">
+  <figure><figcaption>01 · Scheda <a href="01-scheda.html">apri</a></figcaption><iframe src="01-scheda.html" scrolling="no"></iframe>
+    <ul><li>Giorni come blocchi espandibili, riordinabili (≡)</li><li>Menu ⋯: rinomina, duplica, elimina giorno</li><li>Esercizio: tocco → modifica</li></ul></figure>
+  <figure><figcaption>02 · Modifica esercizio <a href="02-modifica-esercizio.html">apri</a></figcaption><iframe src="02-modifica-esercizio.html" scrolling="no"></iframe>
+    <ul><li>Stepper grandi invece di campi testo</li><li>Recupero a chip preimpostati</li><li>Incremento kg per esercizio (es. manubri 1 kg)</li></ul></figure>
+  <figure><figcaption>03 · Allenamento di oggi <a href="03-allenamento.html">apri</a></figcaption><iframe src="03-allenamento.html" scrolling="no"></iframe>
+    <ul><li>Un esercizio per schermata, swipe/pulsante per il successivo</li><li>Colonna "Ultima" accanto a ogni serie + delta ▲</li><li>kg precompilati, +/− 2,5, tocco sul valore = tastierino</li><li>✓ grande a destra (pollice) → avvia timer</li></ul></figure>
+  <figure><figcaption>04 · Timer di recupero <a href="04-timer.html">apri</a></figcaption><iframe src="04-timer.html" scrolling="no"></iframe>
+    <ul><li>Foglio dal basso sopra l'allenamento</li><li>Countdown enorme, ±15 s, Salta</li><li>Anteprima della serie successiva</li></ul></figure>
+  <figure><figcaption>05 · Progressi esercizio <a href="05-progressi.html">apri</a></figcaption><iframe src="05-progressi.html" scrolling="no"></iframe>
+    <ul><li>3 numeri chiave in cima (record, 1RM, trend)</li><li>Grafico settimanale, metrica selezionabile</li><li>Storico sessioni con tutte le serie</li></ul></figure>
+  <figure><figcaption>06 · Impostazioni / backup <a href="06-impostazioni.html">apri</a></figcaption><iframe src="06-impostazioni.html" scrolling="no"></iframe>
+    <ul><li>Backup in cima, con avviso se vecchio</li><li>Import con anteprima + conferma</li><li>Preferenze timer e incremento</li></ul></figure>
+</div>
+</body></html>
