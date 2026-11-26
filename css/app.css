@@ -372,3 +372,17 @@ textarea.campo { resize: none; min-height: 64px; }
 .storico-riga .data b { font-size: 20px; font-weight: 900; font-stretch: 120%; color: var(--magnesite); }
 .storico-riga .top { font-size: 18px; font-weight: 900; font-stretch: 120%; }
 .storico-riga .btn-ico { color: var(--ferro); width: 40px; min-height: 40px; justify-content: center; }
+
+/* ============ Impostazioni ============ */
+.backup { gap: 14px; }
+.backup.ok::before { background: var(--d10); }
+.backup-titolo { display: block; font-size: 32px; font-weight: 900; font-stretch: 125%; line-height: 1; color: var(--d15); margin-bottom: 4px; }
+.backup.ok .backup-titolo { color: var(--magnesite); }
+.numeri.compatti { margin-top: 0; }
+.numeri.compatti > div { padding-top: 10px; }
+.numeri.compatti b { font-size: 22px; }
+.sezione { margin: 26px 0 4px; }
+.voce-btn { color: var(--magnesite); }
+.voce .seg { margin-top: 10px; }
+.cancella { align-self: flex-start; margin-top: 26px; color: var(--pericolo); }
+#banner-scheda:not(:empty) { margin-bottom: 16px; }
