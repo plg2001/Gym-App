@@ -15,56 +15,91 @@ const quando = (iso) => {
   if (giorni < 7) return new Date(iso).toLocaleDateString('it-IT', { weekday: 'long' });
   return dataLunga(iso);
 };
+const dataBreve = (iso) => new Date(iso).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
 const FRECCE = { su: ['▲', 'su', 'in salita'], giu: ['▼', 'giu', 'in calo'], uguale: ['=', '', 'stabile'] };
 
-let schedaScelta = null;   // "id@versione" della scheda mostrata in Progressi
+const indietro = (href, testo) => h('a', { class: 'btn-testo indietro', href }, icona('indietro'), testo);
+const hrefScheda = (g) => `#/progressi/scheda/${encodeURIComponent(g.id)}/${g.versione}`;
 
-function rigaEsercizio(e) {
-  if (e.ultimoKg === undefined) {
-    return h('div', { class: 'voce prog-riga vuota' },
-      h('span', { class: 'cresci' }, h('span', { class: 'es-nome', style: { display: 'block' } }, e.nome), h('span', { class: 't-s' }, 'Ancora da fare')));
-  }
-  const [simbolo, classe, testo] = FRECCE[e.tendenza];
-  return h('a', { class: 'voce voce-link prog-riga', href: '#/progressi/' + encodeURIComponent(e.chiave) },
-    h('span', { class: 'cresci' }, h('span', { class: 'es-nome', style: { display: 'block' } }, e.nome), h('span', { class: 't-s' }, quando(e.data))),
-    h('span', { class: 'prog-kg' }, e.attrezzo === 'corpo' ? '' : fmtKg(e.ultimoKg), e.attrezzo === 'corpo' ? '' : h('span', { class: 'unit', style: { fontSize: '12px' } }, 'kg')),
-    h('span', { class: 'freccia ' + classe, 'aria-label': testo }, simbolo));
+async function caricaGruppi() {
+  const allenamenti = (await db.getAllenamenti()).filter(a => a.stato === 'finito');
+  return progressiPerScheda(await db.getSchede(), allenamenti);
 }
 
+// Livello 1: le schede
 export async function render(root) {
-  const allenamenti = (await db.getAllenamenti()).filter(a => a.stato === 'finito');
-  const gruppi = progressiPerScheda(await db.getSchede(), allenamenti);
-  root.append(h('h1', { class: 't-l', style: { padding: '6px 0 6px' } }, 'Progressi'));
-  if (!allenamenti.length || !gruppi.length) {
+  const gruppi = await caricaGruppi();
+  root.append(h('h1', { class: 't-l', style: { padding: '6px 0 16px' } }, 'Progressi'));
+  if (!gruppi.some(g => g.allenamenti)) {
     root.append(h('div', { class: 'vuoto' },
       h('p', { class: 't-m' }, 'Ancora niente da mostrare'),
-      h('p', { class: 't-s' }, 'Fai il primo allenamento e qui vedrai record, grafici e storico di ogni esercizio.'),
+      h('p', { class: 't-s' }, 'Fai il primo allenamento e qui vedrai record, massimali e grafici di ogni esercizio.'),
       h('a', { class: 'btn btn-main', href: '#/allena' }, 'Vai ad Allena')));
     return;
   }
-  const chiaveDi = (g) => `${g.id}@${g.versione}`;
-  const g = gruppi.find(x => chiaveDi(x) === schedaScelta) ?? gruppi[0];
+  root.append(h('div', { class: 'pila carte' }, gruppi.map(g =>
+    h('a', { class: 'carta', href: hrefScheda(g) },
+      h('span', { class: 'cresci' },
+        h('span', { class: 'carta-titolo' }, g.nome),
+        h('span', { class: 't-s' }, g.stato === 'attiva' ? 'Scheda attiva' : `Archiviata${g.archiviataIl ? ' il ' + dataLunga(g.archiviataIl) : ''}`)),
+      h('span', { class: 'carta-num' }, h('b', {}, String(g.allenamenti)), h('span', { class: 't-s' }, g.allenamenti === 1 ? 'allenamento' : 'allenamenti')),
+      h('span', { class: 'chev' }, '›')))));
+}
 
-  // scelta della scheda
-  if (gruppi.length > 1) {
-    root.append(h('div', { class: 'altri-giorni scelta-scheda', role: 'group', 'aria-label': 'Scegli la scheda' }, gruppi.map(x =>
-      h('button', { class: 'chip-giorno', 'aria-pressed': String(x === g), onclick: () => { schedaScelta = chiaveDi(x); vai('#/progressi'); } },
-        h('span', {}, x.nome), x.stato === 'attiva' ? h('b', { class: 'attiva-dot', 'aria-label': 'attiva' }) : null))));
-  }
-  const periodo = g.stato === 'attiva' ? 'Scheda attiva' : `Archiviata${g.archiviataIl ? ' il ' + dataLunga(g.archiviataIl) : ''}`;
-  root.append(h('p', { class: 't-s', style: { margin: '4px 0 8px' } },
-    `${g.nome}: ${g.allenamenti} ${g.allenamenti === 1 ? 'allenamento' : 'allenamenti'}. ${periodo}.`));
+// Livello 2 (giorni della scheda) e livello 3 (esercizi del giorno)
+export async function renderScheda(root, { id, versione, giornoId }) {
+  const g = (await caricaGruppi()).find(x => x.id === id && x.versione === Number(versione));
+  if (!g) { root.append(indietro('#/progressi', 'Progressi'), h('p', { class: 't-s' }, 'Scheda non trovata.')); return; }
 
-  for (const giorno of g.giorni) {
-    root.append(h('section', { class: 'prog-giorno' },
-      h('h2', { class: 'prog-giorno-testa' }, h('span', { class: 'lettera-mini' }, giorno.lettera), giorno.nome),
-      h('div', { class: 'pila' }, giorno.esercizi.map(rigaEsercizio))));
+  if (!giornoId) {
+    root.append(indietro('#/progressi', 'Progressi'),
+      h('h1', { class: 't-l', style: { margin: '6px 0 4px' } }, g.nome),
+      h('p', { class: 't-s', style: { marginBottom: '14px' } }, `${g.allenamenti} ${g.allenamenti === 1 ? 'allenamento' : 'allenamenti'}`));
+    const giorni = [...g.giorni];
+    if (g.extra.length) giorni.push({ id: 'extra', lettera: '+', nome: 'Esercizi extra', allenamenti: null, ultimo: null, esercizi: g.extra });
+    root.append(h('div', { class: 'pila carte' }, giorni.map(d =>
+      h('a', { class: 'carta', href: `${hrefScheda(g)}/${encodeURIComponent(d.id)}` },
+        h('span', { class: 'lettera-carta' }, d.lettera),
+        h('span', { class: 'cresci' },
+          h('span', { class: 'carta-titolo' }, d.nome),
+          h('span', { class: 't-s' }, d.allenamenti == null ? `${d.esercizi.length} esercizi fuori scheda`
+            : d.allenamenti ? `${d.allenamenti} ${d.allenamenti === 1 ? 'volta' : 'volte'}, l'ultima ${quando(d.ultimo)}` : 'Ancora da fare')),
+        h('span', { class: 'chev' }, '›')))));
+    return;
   }
-  if (g.extra.length) {
-    root.append(h('section', { class: 'prog-giorno' },
-      h('h2', { class: 'prog-giorno-testa' }, 'Esercizi aggiunti solo per un giorno'),
-      h('div', { class: 'pila' }, g.extra.map(rigaEsercizio))));
+
+  const d = giornoId === 'extra'
+    ? { lettera: '+', nome: 'Esercizi extra', allenamenti: null, esercizi: g.extra }
+    : g.giorni.find(x => x.id === giornoId);
+  if (!d) { root.append(indietro(hrefScheda(g), g.nome), h('p', { class: 't-s' }, 'Giorno non trovato.')); return; }
+  root.append(indietro(hrefScheda(g), g.nome),
+    h('div', { class: 'testa-giorno-prog' },
+      h('span', { class: 'lettera-carta grande' }, d.lettera),
+      h('div', {}, h('h1', { class: 't-l', style: { fontSize: '28px' } }, d.nome),
+        d.allenamenti != null ? h('p', { class: 't-s' }, d.allenamenti ? `${d.allenamenti} ${d.allenamenti === 1 ? 'allenamento' : 'allenamenti'}, l'ultimo ${quando(d.ultimo)}` : 'Ancora da fare') : null)));
+  root.append(h('div', { class: 'pila' }, d.esercizi.map(cartaEsercizio)));
+}
+
+function cartaEsercizio(e) {
+  if (!e.record) {
+    return h('div', { class: 'es-prog vuoto-es' }, h('span', { class: 'es-nome' }, e.nome), h('span', { class: 't-s' }, 'Ancora da fare'));
   }
+  const corpo = e.attrezzo === 'corpo';
+  const [simbolo, classe, testo] = FRECCE[e.tendenza];
+  return h('a', { class: 'es-prog', href: '#/progressi/' + encodeURIComponent(e.chiave) },
+    h('div', { class: 'es-prog-testa' },
+      h('span', { class: 'es-nome cresci' }, e.nome),
+      h('span', { class: 'freccia ' + classe, 'aria-label': testo }, simbolo),
+      h('span', { class: 'chev' }, '›')),
+    h('div', { class: 'es-prog-numeri' },
+      h('div', {},
+        h('span', { class: 't-s' }, corpo ? 'Massimo' : 'Massimale'),
+        h('b', { class: 'massimale' }, corpo ? String(e.record.rip) : fmtKg(e.record.kg), h('span', { class: 'unit' }, corpo ? 'rip' : 'kg')),
+        h('span', { class: 't-s' }, corpo ? (e.record.kg ? `con ${fmtKg(e.record.kg)} kg extra` : 'ripetizioni') : `× ${e.record.rip} il ${dataBreve(e.record.data)}`)),
+      corpo ? null : h('div', {},
+        h('span', { class: 't-s' }, '1RM stimato'),
+        h('b', { class: 'stimato' }, fmtKg(Math.round(e.massimale * 2) / 2), h('span', { class: 'unit' }, 'kg')),
+        h('span', { class: 't-s' }, `${e.sessioni} ${e.sessioni === 1 ? 'sessione' : 'sessioni'}`))));
 }
 
 export async function renderDettaglio(root, { chiave }) {
@@ -73,7 +108,7 @@ export async function renderDettaglio(root, { chiave }) {
   const allenamenti = tutti.filter(a => a.stato === 'finito');
   const sessioni = [];
   for (const a of allenamenti) for (const e of a.esercizi) if (e.chiave === chiave && e.serie.some(s => s.fatta)) sessioni.push({ a, e, serie: e.serie.filter(s => s.fatta) });
-  root.append(h('a', { class: 'btn-testo indietro', href: '#/progressi' }, icona('indietro'), 'Progressi'));
+  root.append(h('button', { class: 'btn-testo indietro', onclick: () => (history.length > 1 ? history.back() : vai('#/progressi')) }, icona('indietro'), 'Indietro'));
   if (!sessioni.length) { root.append(h('p', { class: 't-s' }, 'Nessun dato per questo esercizio.')); return; }
 
   const ultimo = sessioni.at(-1).e;

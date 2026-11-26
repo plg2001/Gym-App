@@ -142,3 +142,23 @@ test('progressiPerScheda: attiva per prima, esercizi per giorno, dati solo di qu
   eq(r[1].giorni[0].esercizi[0].ultimoKg, 70);                        // la vecchia scheda usa solo i suoi allenamenti
   eq(r[0].allenamenti, 2);
 });
+
+test('progressiPerScheda: per giorno conta gli allenamenti; per esercizio record, massimale e sessioni', () => {
+  const schede = [{ id: 's', versione: 1, nome: 'S', stato: 'attiva', giorni: [
+    { id: 'w1', lettera: 'A', nome: 'Petto', esercizi: [{ nome: 'Panca' }, { nome: 'Croci' }] },
+    { id: 'w2', lettera: 'B', nome: 'Dorso', esercizi: [{ nome: 'Pulley' }] }] }];
+  const fin = (id, giornoId, inizio, es) => ({ id, stato: 'finito', inizio, giornoId, schedaId: 's', schedaVersione: 1, esercizi: es });
+  const ex = (nome, serie) => ({ chiave: nome.toLowerCase(), nome, attrezzo: 'bilanciere', serie: serie.map(([kg, rip]) => ({ kg, rip, fatta: true })) });
+  const r = progressiPerScheda(schede, [
+    fin('1', 'w1', '2026-11-10T10:00:00', [ex('Panca', [[60, 8], [60, 8]])]),
+    fin('2', 'w1', '2026-11-17T10:00:00', [ex('Panca', [[62.5, 8], [65, 5]])]),
+  ]);
+  const [a, b] = r[0].giorni;
+  eq(a.allenamenti, 2); eq(a.ultimo, '2026-11-17T10:00:00');
+  eq(b.allenamenti, 0); eq(b.ultimo, null);
+  const panca = a.esercizi[0];
+  deq(panca.record, { kg: 65, rip: 5, data: '2026-11-17T10:00:00' });
+  eq(Math.round(panca.massimale), 79);   // 62,5 × 8 con Epley
+  eq(panca.sessioni, 2);
+  eq(a.esercizi[1].record, undefined);
+});

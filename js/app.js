@@ -9,6 +9,7 @@ const ROTTE = [
   [/^#\/scheda\/archivio(?:\/([^/]+)\/(\d+))?$/, 'archivio', 'scheda', ['id', 'versione']],
   [/^#\/esercizio\/([^/]+)\/([^/]+)$/, 'esercizio', 'scheda', ['giornoId', 'esId']],
   [/^#\/progressi$/, 'progressi', 'progressi'],
+  [/^#\/progressi\/scheda\/([^/]+)\/(\d+)(?:\/([^/]+))?$/, 'progressiScheda', 'progressi', ['id', 'versione', 'giornoId']],
   [/^#\/progressi\/(.+)$/, 'progresso', 'progressi', ['chiave']],
   [/^#\/impostazioni$/, 'impostazioni', 'impostazioni'],
 ];
@@ -20,6 +21,7 @@ const MODULI = {
   esercizio: () => import('./ui/esercizio.js'),
   progressi: () => import('./ui/progressi.js'),
   progresso: () => import('./ui/progressi.js').then(m => ({ render: m.renderDettaglio })),
+  progressiScheda: () => import('./ui/progressi.js').then(m => ({ render: m.renderScheda })),
   impostazioni: () => import('./ui/impostazioni.js'),
 };
 

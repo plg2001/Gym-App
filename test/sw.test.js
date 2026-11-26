@@ -27,7 +27,13 @@ test('ogni file elencato nel service worker esiste', async () => {
 
 test('il service worker nuovo non prende il controllo a metà sessione', async () => {
   const s = await readFile('sw.js', 'utf8');
-  deq([s.includes('skipWaiting'), s.includes('clients.claim')], [false, false]);
+  const inizio = s.indexOf("addEventListener('install'");
+  const install = s.slice(inizio, s.indexOf('self.addEventListener(', inizio + 1));
+  deq([install.includes('skipWaiting'), s.includes('clients.claim')], [false, false]);
+});
+test("il service worker si attiva quando glielo chiede l'app", async () => {
+  const s = await readFile('sw.js', 'utf8');
+  deq(/addEventListener\('message'[\s\S]*'aggiorna'[\s\S]*skipWaiting\(\)/.test(s), true);
 });
 test('la precache scarica i file ignorando la cache HTTP', async () => {
   const s = await readFile('sw.js', 'utf8');

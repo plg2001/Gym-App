@@ -1,6 +1,6 @@
 // Service worker di Gym: l'app funziona anche senza rete.
 // A ogni pubblicazione cambia VERSIONE, così il telefono scarica i file nuovi.
-const VERSIONE = 'gym-v2';
+const VERSIONE = 'gym-v3';
 const FILE = [
   './',
   'index.html',
@@ -42,6 +42,11 @@ const FILE = [
 self.addEventListener('install', (e) => {
   // il nuovo service worker si attiva al prossimo avvio dell'app, mai a metà sessione
   e.waitUntil(caches.open(VERSIONE).then(c => c.addAll(FILE.map(f => new Request(f, { cache: 'reload' })))));
+});
+
+// l'app chiede di attivare la versione nuova solo quando non c'è un allenamento in corso
+self.addEventListener('message', (e) => {
+  if (e.data === 'aggiorna') self.skipWaiting();
 });
 
 self.addEventListener('activate', (e) => {

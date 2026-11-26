@@ -176,15 +176,30 @@ export function progressiPerScheda(schede, allenamenti) {
     if (s.stato !== 'attiva' && !finiti_.length) continue;
     const dati = new Map(elencoEsercizi(finiti_).map(e => [e.chiave, e]));
     const nellaScheda = new Set();
-    const giorni = s.giorni.map(g => ({
-      id: g.id, lettera: g.lettera, nome: g.nome,
-      esercizi: g.esercizi.map(e => {
-        const chiave = chiaveEsercizio(e.nome);
-        nellaScheda.add(chiave);
-        return dati.get(chiave) ?? { chiave, nome: e.nome, attrezzo: e.attrezzo };
-      }),
-    }));
-    const extra = [...dati.values()].filter(e => !nellaScheda.has(e.chiave));
+    // aggiunge record, massimale stimato e numero di sessioni (solo allenamenti di questa scheda)
+    const completa = (d) => {
+      const ses = sessioni(finiti_, d.chiave);
+      return {
+        ...d,
+        record: record(finiti_, d.chiave, d.attrezzo) ?? undefined,
+        massimale: Math.max(...ses.flatMap(x => x.serie.map(y => epley(y.kg, y.rip)))),
+        sessioni: ses.length,
+      };
+    };
+    const giorni = s.giorni.map(g => {
+      const delGiorno = finiti_.filter(a => a.giornoId === g.id);
+      return {
+        id: g.id, lettera: g.lettera, nome: g.nome,
+        allenamenti: delGiorno.length,
+        ultimo: delGiorno.length ? delGiorno.map(a => a.inizio).sort().at(-1) : null,
+        esercizi: g.esercizi.map(e => {
+          const chiave = chiaveEsercizio(e.nome);
+          nellaScheda.add(chiave);
+          return dati.has(chiave) ? completa(dati.get(chiave)) : { chiave, nome: e.nome, attrezzo: e.attrezzo };
+        }),
+      };
+    });
+    const extra = [...dati.values()].filter(e => !nellaScheda.has(e.chiave)).map(completa);
     out.push({ id: s.id, versione: s.versione, nome: s.nome, stato: s.stato, attivataIl: s.attivataIl, archiviataIl: s.archiviataIl, allenamenti: finiti_.length, giorni, extra });
   }
   return out;

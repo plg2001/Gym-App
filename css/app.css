@@ -420,3 +420,24 @@ textarea.campo { resize: none; min-height: 64px; }
 .prog-riga.vuota .es-nome { color: var(--ferro); }
 .nome-scheda { display: block; font-size: 12px; color: var(--d15); margin-top: 2px; }
 .riga-kg { align-self: center; align-items: center; }
+/* progressi a livelli: schede → giorni → esercizi */
+.carte { gap: 8px; }
+.carta { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 14px 16px; border-radius: 10px; background: var(--gomma-2); text-decoration: none; }
+.carta:active { background: var(--gomma-3); }
+.carta .cresci { display: flex; flex-direction: column; gap: 2px; }
+.carta-titolo { font-size: 19px; font-weight: 800; font-stretch: 110%; }
+.carta-num { display: flex; flex-direction: column; align-items: flex-end; }
+.carta-num b { font-size: 26px; font-weight: 900; font-stretch: 122%; line-height: 1; }
+.lettera-carta { width: 44px; font-size: 44px; font-weight: 900; font-stretch: 125%; line-height: .8; color: var(--d15); text-align: center; }
+.lettera-carta.grande { width: auto; font-size: 64px; }
+.testa-giorno-prog { display: flex; align-items: flex-end; gap: 14px; margin: 10px 0 16px; }
+.es-prog { display: flex; flex-direction: column; gap: 10px; padding: 14px 0; border-top: 1px solid var(--acciaio); text-decoration: none; }
+.es-prog-testa { display: flex; align-items: center; gap: 10px; }
+.es-prog-numeri { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.es-prog-numeri > div { display: flex; flex-direction: column; }
+.es-prog-numeri > div + div { padding-left: 14px; border-left: 1px solid var(--acciaio); }
+.massimale { font-size: 34px; font-weight: 900; font-stretch: 125%; line-height: 1.05; }
+.stimato { font-size: 22px; font-weight: 900; font-stretch: 118%; line-height: 1.3; color: var(--ferro); }
+.massimale .unit, .stimato .unit { font-size: 14px; }
+.vuoto-es { flex-direction: row; justify-content: space-between; align-items: center; }
+.vuoto-es .es-nome { color: var(--ferro); }

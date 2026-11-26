@@ -60,5 +60,28 @@ export function registraServiceWorker() {
   const locale = ['localhost', '127.0.0.1'].includes(location.hostname);
   let acceso = false; try { acceso = localStorage.getItem('gym-sw') === '1'; } catch {}
   if (locale && !acceso) return;
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    // versione nuova pronta: si attiva subito se non c'è un allenamento in corso
+    const prova = async () => {
+      if (!reg.waiting || !navigator.serviceWorker.controller) return;
+      if (await db.getInCorso()) return;            // mai a metà allenamento: riprova più tardi
+      reg.waiting.postMessage('aggiorna');
+    };
+    prova();
+    reg.addEventListener('updatefound', () => {
+      const nuovo = reg.installing;
+      nuovo?.addEventListener('statechange', () => { if (nuovo.state === 'installed') prova(); });
+    });
+    // tornando sull'app (o finito un allenamento) controlla se c'è una versione nuova
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') reg.update().then(prova, prova);
+    });
+    window.addEventListener('hashchange', () => { if (location.hash === '#/allena' || location.hash === '#/progressi') prova(); });
+  }).catch(() => {});
+  let ricaricata = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (ricaricata) return;
+    ricaricata = true;
+    location.reload();
+  });
 }
