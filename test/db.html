@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>Test database</title></head>
+<body><pre id="esito">in corso…</pre>
+<script type="module">
+  import * as db from '../js/db.js';
+  const out = document.getElementById('esito');
+  const errori = [];
+  const ok = (c, msg) => { if (!c) errori.push(msg); };
+  try {
+    await db.cancellaTutto();
+    const imp = await db.getImpostazioni();
+    ok(imp.pesoBilanciere === 20 && imp.pesoEZ === 10 && imp.saltoPredefinito === 2.5, 'default impostazioni');
+    await db.putImpostazioni({ pesoBilanciere: 15 });
+    ok((await db.getImpostazioni()).pesoBilanciere === 15 && (await db.getImpostazioni()).pesoEZ === 10, 'merge impostazioni');
+
+    const s1 = { id: 's1', nome: 'Uno', versione: 1, giorni: [{ id: 'g', lettera: 'A', nome: 'G', esercizi: [] }] };
+    const s2 = { ...s1, id: 's2', nome: 'Due' };
+    await db.putScheda(s1); await db.putScheda(s2);
+    await db.attivaScheda('s1', 1, new Date(2026, 10, 1));
+    ok((await db.getSchedaAttiva()).id === 's1', 'attiva s1');
+    await db.attivaScheda('s2', 1, new Date(2026, 10, 26));
+    const att = await db.getSchedaAttiva();
+    ok(att.id === 's2' && att.attivataIl === '2026-11-26', 'attiva s2 con data');
+    ok((await db.getSchede()).find(s => s.id === 's1').stato === 'archiviata', 's1 archiviata');
+
+    await db.putAllenamento({ id: 'b', stato: 'finito', inizio: '2026-11-10T10:00:00', esercizi: [] });
+    await db.putAllenamento({ id: 'a', stato: 'in_corso', inizio: '2026-11-20T10:00:00', esercizi: [] });
+    ok((await db.getAllenamenti()).map(a => a.id).join() === 'b,a', 'ordine allenamenti');
+    ok((await db.getInCorso())?.id === 'a', 'in corso');
+
+    const backup = await db.esporta();
+    ok(backup.app === 'gym' && backup.formato === 1 && backup.schede.length === 2 && backup.allenamenti.length === 2, 'esporta');
+
+    await db.sostituisciTutto({ app: 'gym', formato: 1, impostazioni: {}, schede: [], allenamenti: [] });
+    ok((await db.getAllenamenti()).length === 0 && (await db.getSchede()).length === 0, 'sostituisci');
+    ok((await db.getImpostazioni()).pesoBilanciere === 20, 'impostazioni sostituite tornano ai default');
+
+    await db.annullaImport();
+    ok((await db.getAllenamenti()).length === 2 && (await db.getSchede()).length === 2, 'annulla import');
+    ok((await db.getImpostazioni()).pesoBilanciere === 15, 'annulla import impostazioni');
+
+    await db.eliminaAllenamento('b');
+    ok((await db.getAllenamenti()).length === 1, 'elimina allenamento');
+
+    await db.cancellaTutto();
+    ok((await db.getSchede()).length === 0, 'cancella tutto');
+  } catch (e) { errori.push('eccezione: ' + e.message); }
+  out.textContent = errori.length ? 'ERRORI\n' + errori.join('\n') : 'OK';
+</script></body></html>
