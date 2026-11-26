@@ -1,6 +1,6 @@
 // Service worker di Gym: l'app funziona anche senza rete.
 // A ogni pubblicazione cambia VERSIONE, così il telefono scarica i file nuovi.
-const VERSIONE = 'gym-v4';
+const VERSIONE = 'gym-v5';
 const FILE = [
   './',
   'index.html',
@@ -13,12 +13,15 @@ const FILE = [
   'icons/icon-512.png',
   'icons/icon-512-maskable.png',
   'scheda.json',
+  'vendor/pdfjs/pdf.min.js',
+  'vendor/pdfjs/pdf.worker.min.js',
   "js/app.js",
   "js/avvio.js",
   "js/backup.js",
   "js/db.js",
   "js/logica/carico.js",
   "js/logica/formati.js",
+  "js/logica/pdfScheda.js",
   "js/logica/schede.js",
   "js/logica/storico.js",
   "js/logica/validazione.js",
@@ -28,6 +31,7 @@ const FILE = [
   "js/ui/controlli.js",
   "js/ui/dom.js",
   "js/ui/esercizio.js",
+  "js/ui/importa.js",
   "js/ui/impostazioni.js",
   "js/ui/progressi.js",
   "js/ui/scheda.js",

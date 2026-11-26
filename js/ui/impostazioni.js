@@ -69,7 +69,7 @@ export async function render(root) {
 
   root.append(h('h2', { class: 't-m sezione' }, 'Scheda'),
     h('button', { class: 'voce voce-btn', onclick: importaScheda },
-      h('span', { class: 'cresci' }, h('span', { class: 't-b', style: { display: 'block' } }, 'Importa una scheda da file'), h('span', { class: 't-s' }, 'Carica un file .json con una scheda. Lo storico non cambia.')),
+      h('span', { class: 'cresci' }, h('span', { class: 't-b', style: { display: 'block' } }, 'Importa una scheda da file'), h('span', { class: 't-s' }, 'Il PDF della palestra o un file .json. Lo storico non cambia.')),
       h('span', { class: 'chev' }, '›')));
 
   root.append(h('div', { class: 'spazio' }),
@@ -98,8 +98,13 @@ async function importaBackup() {
 }
 
 async function importaScheda() {
-  const file = await scegliFile();
+  const file = await scegliFile('tutti');
   if (!file) return;
+  if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
+    const { importaPdf } = await import('./importa.js');
+    await importaPdf(file);
+    return;
+  }
   let s;
   try { s = await leggiFileJSON(file); } catch (e) { avviso(e.message); return; }
   if (s?.app === 'gym') { avviso('Questo è un backup: usa Importa backup'); return; }

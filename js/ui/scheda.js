@@ -4,6 +4,7 @@ import * as db from '../db.js';
 import * as S from '../logica/schede.js';
 import { settimanaScheda, giornoProposto, inizioPerSettimana } from '../logica/storico.js';
 import { stepper } from './controlli.js';
+import { scegliEImporta } from './importa.js';
 
 let giornoAperto = null;
 
@@ -111,8 +112,9 @@ export async function render(root) {
   if (!scheda) {
     root.append(h('div', { class: 'vuoto' },
       h('h1', { class: 't-l' }, 'Nessuna scheda attiva'),
-      h('p', { class: 't-s' }, 'Crea la tua scheda con giorni ed esercizi. Quando arriva una scheda nuova dal PDF, la trovi in Allena.'),
-      h('button', { class: 'btn btn-main', onclick: async () => { await creaNuova(); } }, 'Crea una scheda'),
+      h('p', { class: 't-s' }, 'Importa il PDF della palestra oppure crea la scheda a mano, con giorni ed esercizi.'),
+      h('button', { class: 'btn btn-main', onclick: scegliEImporta }, 'Importa il PDF della palestra'),
+      h('button', { class: 'btn', onclick: async () => { await creaNuova(); } }, 'Crea una scheda a mano'),
       archiviate.length ? h('a', { class: 'btn btn-vuoto', href: '#/scheda/archivio' }, 'Archivio schede') : null));
     return;
   }
@@ -135,6 +137,7 @@ export async function render(root) {
         { testo: 'Rinomina la scheda', valore: 'rinomina' },
         { testo: 'Settimana e durata', valore: 'settimana' },
         { testo: 'Promemoria inizio e fine', valore: 'promemoria' },
+        { testo: 'Importa il PDF della palestra', valore: 'pdf' },
         { testo: 'Archivio schede', valore: 'archivio' },
         { testo: 'Nuova scheda vuota', valore: 'nuova' },
       ]);
@@ -147,6 +150,7 @@ export async function render(root) {
         const r = await chiediSettimana(scheda);
         if (r) aggiorna({ ...scheda, settimane: r.durata, attivataIl: inizioPerSettimana(r.settimana) });
       }
+      if (v === 'pdf') scegliEImporta();
       if (v === 'archivio') vai('#/scheda/archivio');
       if (v === 'nuova') creaNuova(scheda);
     } }, icona('altro'))));

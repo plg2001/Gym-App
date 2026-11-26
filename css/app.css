@@ -441,3 +441,32 @@ textarea.campo { resize: none; min-height: 64px; }
 .massimale .unit, .stimato .unit { font-size: 14px; }
 .vuoto-es { flex-direction: row; justify-content: space-between; align-items: center; }
 .vuoto-es .es-nome { color: var(--ferro); }
+
+/* ============ import della scheda dal PDF ============ */
+.imp-campo { display: block; margin-top: 22px; }
+.imp-riepilogo { margin-top: 14px; font-size: 15px; font-weight: 700; font-stretch: 100%; color: var(--ferro); }
+.imp-da-controllare { margin-top: 6px; font-size: 15px; font-weight: 800; color: var(--d15); }
+.imp-giorni { gap: 12px; margin-top: 18px; }
+.imp-giorno { padding: 12px 14px 6px; }
+.imp-giorno-testa { display: flex; align-items: center; gap: 10px; padding-bottom: 8px; }
+.imp-giorno-nome, .imp-es-nome {
+  flex: 1; min-width: 0; width: 100%; background: transparent; border: 0; border-bottom: 1.5px solid transparent; border-radius: 0;
+  color: var(--magnesite); outline: none; padding: 4px 0; -webkit-user-select: text; user-select: text;
+}
+.imp-giorno-nome { font-size: 20px; font-weight: 800; font-stretch: 105%; }
+.imp-es-nome { font-size: 16px; font-weight: 600; }
+.imp-giorno-nome:focus, .imp-es-nome:focus { border-bottom-color: var(--magnesite); }
+.imp-es { border-top: 1px solid var(--acciaio); padding: 8px 0 10px; }
+.imp-es.segnato { margin: 0 -14px; padding: 8px 14px 10px 11px; border-left: 3px solid var(--d15); background: rgba(243, 191, 27, .07); }
+.imp-es-sotto { display: flex; align-items: center; gap: 10px; margin-top: 2px; }
+.imp-attrezzo {
+  appearance: none; -webkit-appearance: none; min-height: 40px; padding: 0 30px 0 12px; border: 0; border-radius: 20px;
+  background: var(--gomma-3) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5' fill='none' stroke='%238C929C' stroke-width='2.4'/%3E%3C/svg%3E") no-repeat right 8px center / 18px;
+  color: var(--magnesite); font-size: 15px; font-weight: 700; font-stretch: 95%;
+}
+.imp-avviso { margin-top: 6px; font-size: 14px; font-weight: 600; color: var(--d15); }
+.imp-promemoria { margin-top: 14px; }
+.imp-ignorate { margin-top: 12px; }
+.imp-ignorate summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.imp-ignorate ul { padding-left: 18px; }
+.imp-avviso.collegato { color: var(--ferro); font-weight: 500; }

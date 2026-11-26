@@ -41,9 +41,10 @@ export async function condividiBackup(file) {
 }
 
 // Apre il selettore file; risolve con il File scelto o null.
-export function scegliFile() {
+const TIPI_FILE = { json: 'application/json,.json', pdf: 'application/pdf,.pdf', tutti: 'application/pdf,.pdf,application/json,.json' };
+export function scegliFile(tipo = 'json') {
   return new Promise(risolvi => {
-    const input = Object.assign(document.createElement('input'), { type: 'file', accept: 'application/json,.json' });
+    const input = Object.assign(document.createElement('input'), { type: 'file', accept: TIPI_FILE[tipo] });
     input.addEventListener('change', () => risolvi(input.files?.[0] ?? null), { once: true });
     input.addEventListener('cancel', () => risolvi(null), { once: true });
     input.click();
