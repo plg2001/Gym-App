@@ -109,7 +109,7 @@ svg { display: block; }
 .btn-tondo { width: 64px; height: 64px; min-height: 0; padding: 0; border-radius: 50%; font-size: 30px; font-weight: 500; font-stretch: 100%; }
 .btn-vuoto { background: transparent; box-shadow: inset 0 0 0 1.5px var(--acciaio); color: var(--ferro); }
 .btn-tratteggio { background: transparent; box-shadow: none; border: 1.5px dashed var(--acciaio); color: var(--ferro); min-height: 48px; font-size: 15px; }
-.btn-testo { background: none; box-shadow: none; min-height: 44px; padding: 0 4px; font-size: 16px; font-weight: 700; font-stretch: 100%; }
+.btn-testo { appearance: none; border: 0; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; background: none; box-shadow: none; min-height: 44px; padding: 0 4px; font-size: 16px; font-weight: 700; font-stretch: 100%; }
 .btn-pericolo { color: var(--pericolo); }
 .btn-ico { width: 48px; min-height: 48px; padding: 0; }
 .btn-ico svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; }
@@ -230,3 +230,47 @@ textarea.campo { resize: none; min-height: 64px; }
   .linea-grafico { stroke-dashoffset: 0; }
   .giudici .tre b { transform: none; }
 }
+
+/* ============ schermata Scheda ============ */
+.testa-scheda { display: flex; align-items: flex-start; gap: 12px; padding: 6px 0 18px; }
+.testa-scheda .t-l { font-size: 30px; }
+.testa-scheda .t-s { margin-top: 6px; }
+.giorni { display: flex; flex-direction: column; gap: 6px; }
+.maniglia { width: 28px; height: 44px; display: inline-flex; align-items: center; justify-content: center; color: var(--ferro); touch-action: none; cursor: grab; flex: none; }
+.maniglia svg { width: 18px; height: 18px; }
+.trascino { position: relative; z-index: 2; background: var(--gomma-3) !important; box-shadow: 0 10px 30px rgba(0,0,0,.45); border-radius: 8px; }
+.giorno, .es-riga { transition: transform .15s var(--ease-out); }
+.trascino { transition: none; }
+.giorno.aperto { position: relative; overflow: hidden; background: var(--gomma-2); border-radius: 10px; padding: 12px 14px 12px 6px; }
+.giorno .lettera { position: absolute; right: -12px; top: -22px; font-size: 170px; font-weight: 900; font-stretch: 125%; line-height: 1;
+  color: transparent; -webkit-text-stroke: 1.5px rgba(243,191,27,.5); pointer-events: none; }
+.giorno-testa { position: relative; display: flex; align-items: flex-start; gap: 4px; }
+.giorno-testa .t-m { padding-top: 10px; max-width: 70%; }
+.esercizi { position: relative; margin-top: 10px; }
+.es-riga { display: flex; align-items: center; border-top: 1px solid var(--acciaio); background: var(--gomma-2); }
+.es-link { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 4px 6px 0; text-decoration: none; }
+.es-link .cresci { display: flex; flex-direction: column; }
+.es-nome { font-size: 16px; font-weight: 600; }
+.es-target { font-size: 17px; font-weight: 800; font-stretch: 118%; white-space: nowrap; }
+.giorno.aperto > .riga { padding-left: 8px; position: relative; }
+.giorno.chiuso { display: flex; align-items: center; border-bottom: 1px solid var(--acciaio); background: var(--gomma); }
+.giorno-apri { flex: 1; display: flex; align-items: center; gap: 12px; min-height: 64px; background: none; border: 0; text-align: left; padding: 8px 4px 8px 0; }
+.giorno-apri .cresci { display: flex; flex-direction: column; }
+.lettera-piccola { width: 56px; font-size: 40px; font-weight: 900; font-stretch: 125%; line-height: .9; color: var(--ferro); }
+.nome-giorno { font-size: 17px; font-weight: 800; font-stretch: 105%; }
+.chev { color: var(--ferro); font-size: 24px; }
+.nuovo-giorno { align-self: flex-start; color: var(--ferro); margin-top: 8px; }
+.indietro { display: inline-flex; align-items: center; gap: 2px; color: var(--magnesite); text-decoration: none; margin-left: -6px; }
+.indietro svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2.2; }
+.voce-link { text-decoration: none; }
+.giorno-archivio { margin-bottom: 18px; }
+.giorno-archivio .t-m { margin-bottom: 6px; }
+
+/* ============ modifica esercizio ============ */
+.testa-nav { padding: 2px 0 10px; }
+.gruppo { margin-top: 22px; }
+.gruppo.due { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.seg.tre { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); }
+.azioni-fondo { display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 8px; margin-top: 22px; }
+.azioni-fondo.solo { grid-template-columns: 1fr; }
+.t-lab .campo { margin-top: 6px; }
