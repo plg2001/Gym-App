@@ -54,5 +54,7 @@ export async function mostraBanner(el) {
       h('button', { class: 'btn btn-vuoto', onclick: () => { nascosto = true; el.replaceChildren(); } }, 'Più tardi'))));
 }
 
-// Impostato al passo 11.
-export function registraServiceWorker() {}
+export function registraServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
