@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Visualizzatori</title>
+<link rel="stylesheet" href="../css/app.css"><style>#app{gap:14px}</style></head>
+<body><main id="app"></main>
+<script type="module">
+  import { svgCarico } from '../js/viz/carico.js';
+  import { svgGrafico } from '../js/viz/grafico.js';
+  const imp = { pesoBilanciere: 20, pesoEZ: 10 };
+  const app = document.getElementById('app');
+  for (const [a, kg] of [['bilanciere', 82.5], ['ez', 32.5], ['manubri', 22], ['macchina', 47.5], ['cavo', 150]]) {
+    const v = svgCarico(a, kg, imp);
+    app.insertAdjacentHTML('beforeend', `<div><p class="t-s">${a} ${kg}: ${v.etichetta}</p>${v.svg}</div>`);
+  }
+  app.insertAdjacentHTML('beforeend', svgGrafico([{settimana:'2026-W40',valore:70},{settimana:'2026-W42',valore:75},{settimana:'2026-W44',valore:80},{settimana:'2026-W46',valore:87.5},{settimana:'2026-W47',valore:85}], { evidenzia: '2026-W46' }));
+</script></body></html>
