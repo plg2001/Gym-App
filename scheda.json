@@ -1,0 +1,264 @@
+{
+  "id": "scheda-7-1",
+  "nome": "Scheda 7.1",
+  "versione": 1,
+  "settimane": 7,
+  "promemoria": {
+    "inizio": "Mobilità",
+    "fine": "Defaticamento cardio"
+  },
+  "giorni": [
+    {
+      "id": "w1",
+      "lettera": "A",
+      "nome": "Gambe e tricipiti",
+      "esercizi": [
+        {
+          "id": "w1-1",
+          "nome": "Leg press mono",
+          "attrezzo": "macchina",
+          "serie": 3,
+          "ripetizioni": 8,
+          "tipoRip": "fisse",
+          "perLato": true,
+          "salto": 5,
+          "note": ""
+        },
+        {
+          "id": "w1-2",
+          "nome": "Leg extension",
+          "attrezzo": "macchina",
+          "serie": 3,
+          "ripetizioni": 8,
+          "tipoRip": "fisse",
+          "perLato": false,
+          "salto": 5,
+          "note": ""
+        },
+        {
+          "id": "w1-3",
+          "nome": "Leg curl",
+          "attrezzo": "macchina",
+          "serie": 3,
+          "ripetizioni": 8,
+          "tipoRip": "fisse",
+          "perLato": false,
+          "salto": 5,
+          "note": ""
+        },
+        {
+          "id": "w1-4",
+          "nome": "Adductor",
+          "attrezzo": "macchina",
+          "serie": 3,
+          "ripetizioni": 8,
+          "tipoRip": "fisse",
+          "perLato": false,
+          "salto": 5,
+          "note": ""
+        },
+        {
+          "id": "w1-5",
+          "nome": "Push up presa stretta",
+          "attrezzo": "corpo",
+          "serie": 3,
+          "ripetizioni": 10,
+          "tipoRip": "max",
+          "perLato": false,
+          "salto": 2.5,
+          "note": ""
+        },
+        {
+          "id": "w1-6",
+          "nome": "Push down barra",
+          "attrezzo": "cavo",
+          "serie": 3,
+          "ripetizioni": 6,
+          "tipoRip": "fisse",
+          "perLato": false,
+          "salto": 2.5,
+          "note": ""
+        },
+        {
+          "id": "w1-7",
+          "nome": "French press EZ panca 30°",
+          "attrezzo": "ez",
+          "serie": 3,
+          "ripetizioni": 8,
+          "tipoRip": "fisse",
+          "perLato": false,
+          "salto": 2.5,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "lettera": "B",
+      "nome": "Petto, bicipiti e spalle",
+      "esercizi": [
+        {
+          "id": "w2-1",
+          "nome": "Spinte manubri panca 30°",
+          "attrezzo": "manubri",
+          "serie": 3,
+          "ripetizioni": 6,
+          "tipoRip": "fisse",
+          "perLato": false,
+          "salto": 2,
+          "note": ""
+        },
+        {
+          "id": "w2-2",
+          "nome": "Chest press",
+          "attrezzo": "macchina",
+          "serie": 3,
+          "ripetizioni": 8,
+          "tipoRip": "fisse",
+          "perLato": false,
+          "salto": 5,
+          "note": ""
+        },
+        {
+          "id": "w2-3",
+          "nome": "Croci ai cavi",
+          "attrezzo": "cavo",
+          "serie": 3,
+          "ripetizioni": 10,
+          "tipoRip": "fisse",
+          "perLato": false,
+          "salto": 2.5,
+          "note": ""
+        },
+        {
+          "id": "w2-4",
+          "nome": "Curl martello alla fune cavo basso",
+          "attrezzo": "cavo",
+          "serie": 3,
+          "ripetizioni": 6,
+          "tipoRip": "fisse",
+          "perLato": false,
+          "salto": 2.5,
+          "note": ""
+        },
+        {
+          "id": "w2-5",
+          "nome": "Curl manubri panca 45°",
+          "attrezzo": "manubri",
+          "serie": 3,
+          "ripetizioni": 8,
+          "tipoRip": "fisse",
+          "perLato": false,
+          "salto": 1,
+          "note": ""
+        },
+        {
+          "id": "w2-6",
+          "nome": "Curl martello manubri panca Scott mono",
+          "attrezzo": "manubri",
+          "serie": 3,
+          "ripetizioni": 8,
+          "tipoRip": "fisse",
+          "perLato": true,
+          "salto": 1,
+          "note": ""
+        },
+        {
+          "id": "w2-7",
+          "nome": "Alzate laterali manubri",
+          "attrezzo": "manubri",
+          "serie": 3,
+          "ripetizioni": 10,
+          "tipoRip": "fisse",
+          "perLato": false,
+          "salto": 1,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "lettera": "C",
+      "nome": "Dorso, spalle e addome",
+      "esercizi": [
+        {
+          "id": "w3-1",
+          "nome": "Trazioni",
+          "attrezzo": "corpo",
+          "serie": 3,
+          "ripetizioni": 6,
+          "tipoRip": "max",
+          "perLato": false,
+          "salto": 2.5,
+          "note": ""
+        },
+        {
+          "id": "w3-2",
+          "nome": "Pulley 45°",
+          "attrezzo": "cavo",
+          "serie": 3,
+          "ripetizioni": 8,
+          "tipoRip": "fisse",
+          "perLato": false,
+          "salto": 5,
+          "note": ""
+        },
+        {
+          "id": "w3-3",
+          "nome": "Rematore mono manubrio",
+          "attrezzo": "manubri",
+          "serie": 3,
+          "ripetizioni": 10,
+          "tipoRip": "fisse",
+          "perLato": true,
+          "salto": 2,
+          "note": ""
+        },
+        {
+          "id": "w3-4",
+          "nome": "Spinte manubri panca 75°",
+          "attrezzo": "manubri",
+          "serie": 3,
+          "ripetizioni": 6,
+          "tipoRip": "fisse",
+          "perLato": false,
+          "salto": 2,
+          "note": ""
+        },
+        {
+          "id": "w3-5",
+          "nome": "Alzate laterali mono cavo basso",
+          "attrezzo": "cavo",
+          "serie": 3,
+          "ripetizioni": 8,
+          "tipoRip": "fisse",
+          "perLato": true,
+          "salto": 1.25,
+          "note": ""
+        },
+        {
+          "id": "w3-6",
+          "nome": "Face pull",
+          "attrezzo": "cavo",
+          "serie": 3,
+          "ripetizioni": 10,
+          "tipoRip": "fisse",
+          "perLato": false,
+          "salto": 2.5,
+          "note": ""
+        },
+        {
+          "id": "w3-7",
+          "nome": "Crunch alla fune cavo alto",
+          "attrezzo": "cavo",
+          "serie": 3,
+          "ripetizioni": 8,
+          "tipoRip": "fisse",
+          "perLato": false,
+          "salto": 2.5,
+          "note": ""
+        }
+      ]
+    }
+  ]
+}
