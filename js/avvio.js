@@ -56,5 +56,9 @@ export async function mostraBanner(el) {
 
 export function registraServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
+  // in sviluppo (localhost) solo se acceso a mano: localStorage['gym-sw'] = '1'
+  const locale = ['localhost', '127.0.0.1'].includes(location.hostname);
+  let acceso = false; try { acceso = localStorage.getItem('gym-sw') === '1'; } catch {}
+  if (locale && !acceso) return;
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }

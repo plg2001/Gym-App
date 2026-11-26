@@ -34,3 +34,12 @@ test('backup valido: riepilogo', () => {
   eq(r.ok, true); deq(r.riepilogo, { schede: 1, allenamenti: 2, dal: '2026-11-02', al: '2026-11-09' });
 });
 test('backup vuoto valido', () => deq(validaBackup(backup({ schede: [], allenamenti: [] })).riepilogo, { schede: 0, allenamenti: 0, dal: null, al: null }));
+test('backup con esercizi o serie malformati rifiutato', () => {
+  const b = backup(); b.allenamenti[0].esercizi = [null]; eq(validaBackup(b).ok, false);
+  const c = backup(); c.allenamenti[0].esercizi = [{ chiave: 'x', nome: 'X', serie: [{ kg: 'tanti', rip: 8, fatta: true }] }]; eq(validaBackup(c).ok, false);
+  const d = backup(); d.allenamenti[0].esercizi = [{ chiave: 'x', nome: 'X' }]; eq(validaBackup(d).ok, false);
+});
+test('backup con esercizi e serie corretti accettato', () => {
+  const b = backup(); b.allenamenti[0].esercizi = [{ chiave: 'x', nome: 'X', attrezzo: 'macchina', serie: [{ kg: 50, rip: 8, fatta: true }] }];
+  eq(validaBackup(b).ok, true);
+});

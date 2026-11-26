@@ -23,6 +23,8 @@ function esercizioDaScheda(e, allenamenti, soloOggi = false) {
 }
 
 export async function iniziaAllenamento(scheda, giornoId) {
+  const inCorso = await db.getInCorso();
+  if (inCorso) return inCorso;        // mai due allenamenti in corso
   const g = scheda.giorni.find(x => x.id === giornoId);
   const allenamenti = await db.getAllenamenti();
   const ora = new Date().toISOString();
@@ -101,7 +103,7 @@ export async function render(root) {
   const orologio = setInterval(() => { const c = root.querySelector('.crono'); if (c) c.textContent = durata(a.inizio); }, 1000);
   alUscire(() => { clearInterval(orologio); rilascia(); });
 
-  const salva = () => db.putAllenamento(a);
+  const salva = () => db.putAllenamento(a).catch(() => avviso('Non sono riuscito a salvare: riprova'));
   const disegna = () => { root.replaceChildren(...schermata()); };
 
   function schermata() {
@@ -203,7 +205,8 @@ export async function render(root) {
       const input = h('input', { class: 'kg-input t-xl', inputmode: 'decimal', enterkeyhint: 'done', 'aria-label': 'Chili', value: s.kg == null ? '' : fmtKg(s.kg) });
       const chiudi = () => {
         const n = parseKg(input.value);
-        if (n != null) cambiaKg(n); else if (input.value.trim() !== '') avviso('Numero non valido: scrivi per esempio 82,5');
+        kgNonValido = n == null && input.value.trim() !== '';
+        if (n != null) cambiaKg(n); else if (kgNonValido) avviso('Numero non valido: scrivi per esempio 82,5');
         input.replaceWith(pulsKg); aggiornaViz();
       };
       input.addEventListener('blur', chiudi, { once: true });
@@ -212,6 +215,7 @@ export async function render(root) {
       input.focus(); input.select();
     });
 
+    let kgNonValido = false;
     const reps = stepper(s.rip, 0, 99, 'Ripetizioni', v => { s.rip = v; aggiornaViz(); salva(); });
     reps.classList.add('reps');
 
@@ -228,6 +232,7 @@ export async function render(root) {
       h('div', { class: 'riga viz-meta' }, h('span', { class: 'cresci' }, etichetta), delta),
       h('div', { class: 'reps-riga' }, h('span', { class: 't-s' }, 'Ripetizioni'), reps),
       h('button', { class: 'btn btn-main largo serie-fatta', onclick: async () => {
+        if (kgNonValido) { kgNonValido = false; avviso('Controlla i kg: il numero scritto non era valido'); pulsKg.click(); return; }
         if (s.kg == null) { avviso('Scrivi i kg prima di segnare la serie'); pulsKg.click(); return; }
         const correzione = s.fatta;
         s.fatta = true; s.ora = new Date().toISOString();

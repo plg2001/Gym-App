@@ -53,8 +53,12 @@ export function validaBackup(o) {
     const r = validaScheda(s);
     if (!r.ok) errori.push(`Scheda ${i + 1}: ${r.errori[0]}`);
   });
+  const numero = (n) => typeof n === 'number' && Number.isFinite(n) && n >= 0;
   o.allenamenti.forEach((a, i) => {
-    if (!oggetto(a) || !testo(a.id) || !testo(a.inizio) || !Array.isArray(a.esercizi)) errori.push(`Allenamento ${i + 1} non valido`);
+    const valido = oggetto(a) && testo(a.id) && testo(a.inizio) && Array.isArray(a.esercizi) &&
+      a.esercizi.every(e => oggetto(e) && testo(e.chiave) && testo(e.nome) && Array.isArray(e.serie) &&
+        e.serie.every(s => oggetto(s) && (s.kg === null || numero(s.kg)) && numero(s.rip)));
+    if (!valido) errori.push(`Allenamento ${i + 1} non valido`);
   });
   const date = errori.length ? [] : o.allenamenti.map(a => a.inizio.slice(0, 10)).sort();
   return {

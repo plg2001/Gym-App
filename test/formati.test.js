@@ -15,3 +15,6 @@ test('chiaveEsercizio normalizza maiuscole, spazi e accenti', () => {
   eq(chiaveEsercizio('Pànca piana'), 'panca piana');
 });
 test('settimanaISO', () => { eq(settimanaISO('2026-11-26'), '2026-W48'); eq(settimanaISO('2027-01-01'), '2026-W53'); eq(settimanaISO('2026-01-01'), '2026-W01'); });
+test('parseKg rifiuta formati numerici strani', () => {
+  eq(parseKg('0x10'), null); eq(parseKg('1e2'), null); eq(parseKg('82..5'), null); eq(parseKg('8 2'), null); eq(parseKg('82,'), null);
+});

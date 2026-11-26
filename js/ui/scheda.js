@@ -185,7 +185,8 @@ export async function render(root) {
 
   const g = scheda.giorni.find(x => x.id === giornoAperto);
   if (g?.esercizi.length) {
-    root.append(h('button', { class: 'btn btn-main largo', style: { marginTop: '18px' }, onclick: async () => {
+    root.append(h('button', { class: 'btn btn-main largo', style: { marginTop: '18px' }, onclick: async (ev) => {
+      ev.currentTarget.disabled = true;
       const { iniziaAllenamento } = await import('./allenamento.js');
       await iniziaAllenamento(scheda, g.id);
       vai('#/allenamento');

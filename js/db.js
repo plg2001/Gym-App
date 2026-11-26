@@ -26,6 +26,7 @@ function apri() {
     };
     req.onsuccess = () => {
       req.result.onversionchange = () => { req.result.close(); dbPromise = null; };
+      req.result.onclose = () => { dbPromise = null; };   // iOS può chiudere la connessione in background
       ok(req.result);
     };
     req.onerror = () => ko(req.error);
@@ -36,10 +37,21 @@ function apri() {
 const prom = (req) => new Promise((ok, ko) => { req.onsuccess = () => ok(req.result); req.onerror = () => ko(req.error); });
 
 // Esegue fn dentro una transazione e risolve al completamento.
+export const connessione = apri;
+
+// Apre una transazione; se la connessione è stata chiusa (iOS in background) la riapre una volta.
+async function transazione(stores, modo) {
+  try { return (await apri()).transaction(stores, modo); }
+  catch (e) {
+    if (e?.name !== 'InvalidStateError' && e?.name !== 'UnknownError') throw e;
+    dbPromise = null;
+    return (await apri()).transaction(stores, modo);
+  }
+}
+
 async function tx(stores, modo, fn) {
-  const db = await apri();
+  const t = await transazione(stores, modo);
   return new Promise((ok, ko) => {
-    const t = db.transaction(stores, modo);
     let risultato;
     t.oncomplete = () => ok(risultato);
     t.onerror = () => ko(t.error);

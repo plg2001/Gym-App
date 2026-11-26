@@ -40,13 +40,13 @@ const FILE = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSIONE).then(c => c.addAll(FILE)).then(() => self.skipWaiting()));
+  // il nuovo service worker si attiva al prossimo avvio dell'app, mai a metà sessione
+  e.waitUntil(caches.open(VERSIONE).then(c => c.addAll(FILE.map(f => new Request(f, { cache: 'reload' })))));
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
-    .then(chiavi => Promise.all(chiavi.filter(k => k !== VERSIONE).map(k => caches.delete(k))))
-    .then(() => self.clients.claim()));
+    .then(chiavi => Promise.all(chiavi.filter(k => k !== VERSIONE).map(k => caches.delete(k)))));
 });
 
 self.addEventListener('fetch', (e) => {
@@ -62,9 +62,11 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // pagina: sempre la shell
+  // pagina: la copia salvata; senza copia la rete; offline la shell dell'app
   if (e.request.mode === 'navigate') {
-    e.respondWith(caches.match('index.html').then(r => r || fetch(e.request)));
+    e.respondWith(caches.match(e.request, { ignoreSearch: true })
+      .then(r => r || fetch(e.request))
+      .catch(() => caches.match('index.html')));
     return;
   }
 

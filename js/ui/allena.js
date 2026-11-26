@@ -56,7 +56,8 @@ export async function render(root) {
         class: 'chip-giorno', 'aria-pressed': String(x.id === g.id),
         onclick: () => { scelto = x.id; vai('#/allena'); },
       }, h('b', {}, x.lettera), h('span', {}, x.nome)))) : null,
-    h('button', { class: 'btn btn-main largo', disabled: !g.esercizi.length, onclick: async () => {
+    h('button', { class: 'btn btn-main largo', disabled: !g.esercizi.length, onclick: async (ev) => {
+      ev.currentTarget.disabled = true;
       await iniziaAllenamento(scheda, g.id);
       scelto = null;
       vai('#/allenamento');

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>Test regressioni</title></head>
+<body><pre id="esito">in corso…</pre>
+<script type="module">
+  import * as db from '../js/db.js';
+  import { caricaImpostazioni, stato } from '../js/stato.js';
+  const out = document.getElementById('esito');
+  const righe = [];
+  const prova = async (nome, fn) => { try { await fn(); righe.push('OK   ' + nome); } catch (e) { righe.push('FAIL ' + nome + ': ' + e.message); } };
+  const assert = (c, m) => { if (!c) throw new Error(m); };
+
+  await db.cancellaTutto();
+  await caricaImpostazioni();
+  const scheda = await (await fetch('../scheda.json')).json();
+  await db.putScheda(scheda); await db.attivaScheda(scheda.id, scheda.versione);
+  const { iniziaAllenamento } = await import('../js/ui/allenamento.js');
+
+  await prova('non parte un secondo allenamento se uno è in corso', async () => {
+    await iniziaAllenamento(scheda, 'w1');
+    await iniziaAllenamento(scheda, 'w2');
+    const inCorso = (await db.getAllenamenti()).filter(a => a.stato === 'in_corso');
+    assert(inCorso.length === 1, `in corso: ${inCorso.length}`);
+    assert(inCorso[0].giornoId === 'w1', 'resta quello iniziato per primo');
+  });
+
+  await prova('il salvataggio riapre la connessione chiusa da iOS', async () => {
+    assert(typeof db.connessione === 'function', 'manca db.connessione()');
+    (await db.connessione()).close();
+    const a = await db.getInCorso();
+    a.prova = 1;
+    await db.putAllenamento(a);
+    assert((await db.getInCorso()).prova === 1, 'non salvato');
+  });
+
+  await prova('backup non segnato come fatto se la condivisione fallisce', async () => {
+    const { preparaBackup, condividiBackup } = await import('../js/backup.js');
+    assert(typeof preparaBackup === 'function', 'manca preparaBackup()');
+    const prima = stato.impostazioni.ultimoBackup;
+    const origCan = navigator.canShare, origShare = navigator.share;
+    HTMLAnchorElement.prototype.click = function () {};   // niente download veri durante il test
+    navigator.canShare = () => true;
+    navigator.share = () => Promise.reject(Object.assign(new Error('no'), { name: 'NotAllowedError' }));
+    try {
+      const file = await preparaBackup();
+      const esito = await condividiBackup(file);
+      assert(esito !== 'condiviso', 'esito ' + esito);
+      assert((await db.getImpostazioni()).ultimoBackup === prima, 'ultimoBackup aggiornato');
+    } finally { navigator.canShare = origCan; navigator.share = origShare; }
+  });
+
+  await prova('progressi: esercizio con sole serie a 0 ripetizioni non manda in errore', async () => {
+    await db.putAllenamento({ id: 'zero', stato: 'finito', inizio: '2026-11-20T10:00:00Z', giornoId: 'w1', giornoLettera: 'A', esercizi: [
+      { chiave: 'leg curl', nome: 'Leg curl', attrezzo: 'macchina', serie: [{ kg: 40, rip: 0, fatta: true }] }] });
+    const { renderDettaglio } = await import('../js/ui/progressi.js');
+    const root = document.createElement('div');
+    await renderDettaglio(root, { chiave: 'leg curl' });
+    assert(root.textContent.includes('Leg curl'), 'non disegnato');
+  });
+
+  await db.cancellaTutto();
+  out.textContent = righe.join('\n') + (righe.some(r => r.startsWith('FAIL')) ? '\nERRORI' : '\nTUTTO OK');
+</script></body></html>

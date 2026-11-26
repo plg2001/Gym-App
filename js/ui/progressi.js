@@ -68,8 +68,9 @@ export async function renderDettaglio(root, { chiave }) {
   root.append(h('h1', { class: 't-l', style: { margin: '6px 0 14px', fontSize: '30px' } }, ultimo.nome));
 
   // record
-  const viz = corpo ? null : svgCarico(ultimo.attrezzo, rec.kg, stato.impostazioni);
-  root.append(h('section', { class: 'record' },
+  const viz = corpo || !rec ? null : svgCarico(ultimo.attrezzo, rec.kg, stato.impostazioni);
+  if (!rec) root.append(h('p', { class: 't-s' }, 'Nessuna serie con almeno una ripetizione: il record comparirà dalla prossima.'));
+  else root.append(h('section', { class: 'record' },
     h('div', { class: 'riga' }, h('span', { class: 'luci', 'aria-hidden': 'true' }, h('b'), h('b'), h('b')),
       h('span', { class: 't-s' }, `Record personale, ${corpo ? (rec.kg ? `con ${fmtKg(rec.kg)} kg extra` : 'a corpo libero') : `${rec.rip} ${rec.rip === 1 ? 'ripetizione' : 'ripetizioni'}`} il ${dataLunga(rec.data)}`)),
     h('div', { class: 't-xxl record-num', style: { fontSize: (corpo ? String(rec.rip) : fmtKg(rec.kg)).length >= 5 ? '76px' : '' } }, corpo ? String(rec.rip) : fmtKg(rec.kg), h('span', { class: 'unit', style: { fontSize: '26px' } }, corpo ? 'rip' : 'kg')),
@@ -88,7 +89,7 @@ export async function renderDettaglio(root, { chiave }) {
     : [['carico', 'Carico massimo'], ['volume', 'Volume'], ['massimale', 'Massimale']];
   let metrica = metriche[0][0];
   const scatola = h('div', { class: 'grafico' });
-  const settRecord = settimanaISO(rec.data);
+  const settRecord = rec ? settimanaISO(rec.data) : null;
   const disegnaGrafico = () => {
     const punti = serieSettimanale(allenamenti, chiave, metrica);
     const evidenzia = (metrica === 'carico' || metrica === 'ripetizioni') ? settRecord : null;

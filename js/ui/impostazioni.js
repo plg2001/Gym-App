@@ -2,7 +2,7 @@
 import { h, vai, conferma, foglio, avviso } from './dom.js';
 import * as db from '../db.js';
 import { stato, aggiornaImpostazioni, caricaImpostazioni } from '../stato.js';
-import { esportaBackup, scegliFile, leggiFileJSON } from '../backup.js';
+import { preparaBackup, condividiBackup, scegliFile, leggiFileJSON } from '../backup.js';
 import { validaBackup, validaScheda, SALTI } from '../logica/validazione.js';
 import { fmtKg, parseKg } from '../logica/formati.js';
 import { segmentato } from './controlli.js';
@@ -29,6 +29,7 @@ export async function render(root) {
   const serie = allenamenti.reduce((t, a) => t + a.esercizi.reduce((u, e) => u + e.serie.length, 0), 0);
   const giorni = imp.ultimoBackup ? Math.floor((Date.now() - new Date(imp.ultimoBackup)) / 864e5) : null;
   const ridisegna = () => vai('#/impostazioni');
+  const filePronto = await preparaBackup();
 
   let titoloBackup, sottoBackup, avvisoBackup = true;
   if (giorni == null) { titoloBackup = allenamenti.length ? 'Nessun backup' : 'Backup'; sottoBackup = allenamenti.length ? 'Fanne uno adesso: se cancelli l\'app perdi lo storico.' : 'Quando avrai i primi allenamenti, salvane una copia.'; avvisoBackup = allenamenti.length > 0; }
@@ -44,7 +45,9 @@ export async function render(root) {
       h('div', {}, h('b', {}, serie.toLocaleString('it-IT')), h('span', { class: 't-s' }, 'serie')),
       h('div', {}, h('b', {}, String(schede.length)), h('span', { class: 't-s' }, schede.length === 1 ? 'scheda' : 'schede'))),
     h('button', { class: 'btn btn-main largo', onclick: async () => {
-      if (await esportaBackup()) { avviso('Backup salvato'); ridisegna(); }
+      const esito = await condividiBackup(filePronto);
+      if (esito === 'condiviso' || esito === 'scaricato') { avviso('Backup salvato'); ridisegna(); }
+      if (esito === 'fallito') avviso('Il backup non è partito: riprova e scegli "Salva su File"');
     } }, 'Esporta backup'),
     h('button', { class: 'btn largo', onclick: importaBackup }, 'Importa backup'),
     h('p', { class: 't-s' }, 'Salva il file in File o su iCloud Drive.')));

@@ -24,3 +24,12 @@ test('ogni file elencato nel service worker esiste', async () => {
   }
   deq(mancanti, []);
 });
+
+test('il service worker nuovo non prende il controllo a metà sessione', async () => {
+  const s = await readFile('sw.js', 'utf8');
+  deq([s.includes('skipWaiting'), s.includes('clients.claim')], [false, false]);
+});
+test('la precache scarica i file ignorando la cache HTTP', async () => {
+  const s = await readFile('sw.js', 'utf8');
+  deq(/new Request\([^)]*cache: 'reload'/.test(s), true);
+});
