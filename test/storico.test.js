@@ -162,3 +162,14 @@ test('progressiPerScheda: per giorno conta gli allenamenti; per esercizio record
   eq(panca.sessioni, 2);
   eq(a.esercizi[1].record, undefined);
 });
+
+import { spostaSerie } from '../js/logica/storico.js';
+test('spostaSerie cambia solo la serie scelta, mai sotto 0', () => {
+  deq(spostaSerie(es3().serie, 1, 2.5).map(s => s.kg), [60, 67.5, null]);
+  deq(spostaSerie(es3().serie, 0, -2.5).map(s => s.kg), [57.5, 65, null]);
+  deq(spostaSerie([{ kg: 1, rip: 8 }], 0, -2.5).map(s => s.kg), [0]);
+});
+test('spostaSerie su una serie vuota parte dal carico della serie prima', () => {
+  deq(spostaSerie(es3().serie, 2, 2.5).map(s => s.kg), [60, 65, 67.5]);
+  deq(spostaSerie([{ kg: null, rip: 8 }], 0, 2.5).map(s => s.kg), [2.5]);
+});

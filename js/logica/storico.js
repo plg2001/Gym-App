@@ -145,6 +145,12 @@ export function spostaCarico(serie, delta) {
   return serie.map(s => ({ ...s, kg: Math.max(0, arrotonda((s.kg ?? 0) + delta)) }));
 }
 
+// Sposta di `delta` kg solo la serie i. Se è vuota parte dal carico della serie prima (o da 0); mai sotto 0.
+export function spostaSerie(serie, i, delta) {
+  const base = serie[i].kg ?? serie.slice(0, i).reverse().find(s => s.kg != null)?.kg ?? 0;
+  return serie.map((s, j) => j === i ? { ...s, kg: Math.max(0, arrotonda(base + delta)) } : s);
+}
+
 // Stesso carico su tutte le serie.
 export function caricoPerTutte(serie, kg) {
   return serie.map(s => ({ ...s, kg }));

@@ -470,3 +470,33 @@ textarea.campo { resize: none; min-height: 64px; }
 .imp-ignorate summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
 .imp-ignorate ul { padding-left: 18px; }
 .imp-avviso.collegato { color: var(--ferro); font-weight: 500; }
+
+/* ============ allenamento: obiettivo in grande, − kg + su ogni serie ============ */
+.obiettivo { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 4px 12px; margin-top: 12px; padding: 10px 14px 12px;
+  background: var(--gomma-2); border-radius: 10px; box-shadow: inset 4px 0 0 var(--d15); }
+.ob-num { display: flex; flex-direction: column; }
+.ob-num b { font-size: 48px; font-weight: 900; font-stretch: 125%; line-height: .9; color: var(--magnesite); }
+.ob-num span { margin-top: 4px; font-size: 13px; font-weight: 700; font-stretch: 85%; color: var(--d15); text-transform: uppercase; letter-spacing: .04em; }
+.ob-per { font-size: 30px; font-weight: 600; color: var(--ferro); padding-bottom: 22px; }
+.ob-tag { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; margin-left: auto; align-self: center; }
+.ob-tag span { padding: 4px 10px; border-radius: 14px; background: var(--gomma-3); font-size: 13px; font-weight: 700; font-stretch: 95%; }
+.ob-tag:empty { display: none; }
+
+.testa-righe, .riga-serie { grid-template-columns: 22px minmax(0, 1fr) minmax(0, 1fr); }
+.testa-righe span:nth-child(2) { text-align: center; }
+.riga-serie { padding: 6px 0; }
+.riga-peso { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; background: var(--gomma-2); border-radius: var(--r); }
+.peso-btn { height: 52px; border: 0; background: none; color: var(--magnesite); font-size: 24px; touch-action: manipulation; border-radius: var(--r); }
+.peso-btn:active { background: var(--gomma-3); }
+.peso-centro { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.peso-v { border: 0; background: none; color: var(--magnesite); padding: 2px 4px; border-radius: 4px; font-size: 22px; font-weight: 900; font-stretch: 115%; line-height: 1.1; touch-action: manipulation; }
+.peso-v:active { background: var(--gomma-3); }
+.peso-centro .riga-ult { font-size: 11px; line-height: 1.2; }
+.peso-centro .riga-input { width: 100%; max-width: 76px; text-align: center; }
+.riga-rip button { height: 52px; }
+.peso-v.lungo { font-size: 18px; font-stretch: 100%; }
+@media (max-width: 359px) {
+  .riga-peso, .riga-rip { grid-template-columns: 32px minmax(0, 1fr) 32px; }
+  .peso-v.lungo { font-size: 16px; font-stretch: 90%; }
+  .ob-num b { font-size: 42px; }
+}

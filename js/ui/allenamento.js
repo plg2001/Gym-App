@@ -3,7 +3,7 @@ import { h, svg, vai, conferma, menu, foglio, avviso, icona } from './dom.js';
 import * as db from '../db.js';
 import { alUscire } from '../app.js';
 import { stato } from '../stato.js';
-import { ultimaVolta, proposta, record, spostaCarico, caricoPerTutte, chiudiEsercizio } from '../logica/storico.js';
+import { ultimaVolta, proposta, record, spostaCarico, spostaSerie, caricoPerTutte, chiudiEsercizio } from '../logica/storico.js';
 import { chiaveEsercizio, fmtKg, parseKg } from '../logica/formati.js';
 import { svgCarico } from '../viz/carico.js';
 import { segmentato, stepper, ATTREZZI } from './controlli.js';
@@ -51,11 +51,7 @@ const durata = (da, a = new Date()) => {
   const hh = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60), ss = s % 60;
   return hh ? `${hh}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}` : `${mm}:${String(ss).padStart(2, '0')}`;
 };
-const descriviTarget = (e) => {
-  const t = e.target;
-  const base = t.tipoRip === 'max' ? `${t.serie} serie, fino a ${t.ripetizioni} ripetizioni` : `${t.serie} serie da ${t.ripetizioni}`;
-  return base + (e.perLato ? ', per lato' : '');
-};
+const PASSO_SERIE = 2.5;   // − e + sulla singola serie
 
 /* ---------- luci dei giudici ---------- */
 function luciGiudici(titolo, sotto) {
@@ -137,12 +133,12 @@ export async function render(root) {
     const rec = record(storico, e.chiave, e.attrezzo);
     nodi.push(h('div', { class: 'es-testa' },
       h('div', { class: 'cresci' },
-        h('h1', { class: 't-l es-titolo' }, e.nome),
-        h('p', { class: 't-s' }, descriviTarget(e) + (e.soloOggi ? ', solo oggi' : ''))),
+        h('h1', { class: 't-l es-titolo' }, e.nome)),
       h('div', { class: 'rec-mini' }, rec
         ? [h('span', { class: 't-s' }, 'Record'), h('b', {}, e.attrezzo === 'corpo' ? `${rec.rip} rip` : `${fmtKg(rec.kg)} kg`)]
         : null),
       h('button', { class: 'btn btn-ico btn-vuoto', 'aria-label': 'Opzioni esercizio', onclick: () => opzioniEsercizio(e) }, icona('altro'))));
+    nodi.push(obiettivo(e));
     if (e.note) nodi.push(h('p', { class: 't-s nota' }, e.note));
 
     if (tutto && !correggi) nodi.push(pannelloFinale());
@@ -155,6 +151,18 @@ export async function render(root) {
         h('span', { class: 'cresci' }, h('span', { class: 't-s' }, 'Poi'), ' ', h('b', {}, a.esercizi[succ].nome)), h('span', { class: 'chev' }, '›')));
     }
     return nodi;
+  }
+
+  // Serie e ripetizioni da fare, in grande
+  function obiettivo(e) {
+    const max = e.target.tipoRip === 'max';
+    return h('div', { class: 'obiettivo' },
+      h('div', { class: 'ob-num' }, h('b', {}, String(e.serie.length)), h('span', {}, 'serie')),
+      h('span', { class: 'ob-per', 'aria-hidden': 'true' }, '×'),
+      h('div', { class: 'ob-num' }, h('b', {}, String(e.target.ripetizioni)), h('span', {}, max ? 'ripetizioni max' : 'ripetizioni')),
+      h('div', { class: 'ob-tag' },
+        e.perLato ? h('span', {}, 'per lato') : null,
+        e.soloOggi ? h('span', {}, 'solo oggi') : null));
   }
 
   // Tastierino numerico al posto di un pulsante: alla chiusura chiama fatto(numero | null, nonValido).
@@ -211,8 +219,9 @@ export async function render(root) {
 
     function rigaSerie(x, i) {
       const ult = e.ultima ? (e.ultima[i] ?? e.ultima.at(-1)) : null;
-      const kgBtn = h('button', { class: 'riga-kg' + (uguali() ? ' uguale' : ''), 'aria-label': `Kg della serie ${i + 1}` },
-        x.kg == null ? '—' : fmtKg(x.kg), h('small', {}, 'kg'));
+      const kgTesto = x.kg == null ? '—' : fmtKg(x.kg);
+      const kgBtn = h('button', { class: 'peso-v' + (kgTesto.length >= 5 ? ' lungo' : ''), 'aria-label': `Scrivi i kg della serie ${i + 1}` }, kgTesto);
+      const spostaKg = (d) => { e.serie = spostaSerie(e.serie, i, d); kgNonValido = false; salva(); aggiorna(false); };
       kgBtn.addEventListener('click', () => tastierino(kgBtn, x.kg, 'riga-input', (n, nonValido) => {
         kgNonValido = nonValido;
         if (n != null) { e.serie = e.serie.map((y, j) => j === i ? { ...y, kg: n } : y); salva(); }
@@ -225,8 +234,11 @@ export async function render(root) {
       };
       return h('div', { class: 'riga-serie' + (x.fatta ? ' fatta' : '') },
         h('span', { class: 'riga-n' }, String(i + 1)),
-        kgBtn,
-        h('span', { class: 'riga-ult' }, ult ? `${fmtKg(ult.kg)}×${ult.rip}` : ''),
+        h('div', { class: 'riga-peso', role: 'group', 'aria-label': `Kg della serie ${i + 1}` },
+          h('button', { class: 'peso-btn', 'aria-label': `Serie ${i + 1}: ${fmtKg(PASSO_SERIE)} kg in meno`, onclick: () => spostaKg(-PASSO_SERIE) }, '−'),
+          h('div', { class: 'peso-centro' }, kgBtn,
+            h('span', { class: 'riga-ult' }, ult ? `prima ${fmtKg(ult.kg)}×${ult.rip}` : 'kg')),
+          h('button', { class: 'peso-btn', 'aria-label': `Serie ${i + 1}: ${fmtKg(PASSO_SERIE)} kg in più`, onclick: () => spostaKg(PASSO_SERIE) }, '+')),
         h('div', { class: 'riga-rip', role: 'group', 'aria-label': `Ripetizioni della serie ${i + 1}` },
           h('button', { 'aria-label': `Serie ${i + 1}: una ripetizione in meno`, onclick: () => cambiaRip(-1) }, '−'),
           rip,
@@ -252,7 +264,7 @@ export async function render(root) {
         h('button', { class: 'btn btn-tondo', 'aria-label': `Aggiungi ${fmtKg(passo)} kg a tutte le serie`, onclick: () => cambia(spostaCarico(e.serie, passo)) }, '+')),
       vizBox,
       h('div', { class: 'riga viz-meta' }, h('span', { class: 'cresci' }, etichetta), delta),
-      h('div', { class: 'testa-righe', 'aria-hidden': 'true' }, h('span', {}, 'Serie'), h('span', {}, 'kg'), h('span', {}, 'Ultima'), h('span', {}, 'Ripetizioni')),
+      h('div', { class: 'testa-righe', 'aria-hidden': 'true' }, h('span', {}, 'Serie'), h('span', {}, 'kg'), h('span', {}, 'Ripetizioni')),
       righe,
       h('button', { class: 'btn btn-main largo serie-fatta', onclick: async (ev) => {
         if (kgNonValido) { kgNonValido = false; avviso('Controlla i kg: il numero scritto non era valido'); return; }

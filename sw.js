@@ -1,6 +1,6 @@
 // Service worker di Gym: l'app funziona anche senza rete.
 // A ogni pubblicazione cambia VERSIONE, così il telefono scarica i file nuovi.
-const VERSIONE = 'gym-v5';
+const VERSIONE = 'gym-v6';
 const FILE = [
   './',
   'index.html',
