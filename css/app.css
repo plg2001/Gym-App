@@ -30,7 +30,7 @@
   --r: 6px;
   --ease-out: cubic-bezier(.2, .9, .2, 1);
   --tab-h: 58px;
-  --tab-b: max(12px, calc(var(--sa-b) - 6px));   /* la barra galleggia sopra la linea della home */
+  --tab-b: max(14px, calc(var(--sa-b) + 2px));   /* sopra la linea della Home, fuori dalla zona del gesto di iPhone */
   --sa-t: env(safe-area-inset-top, 0px);
   --sa-b: env(safe-area-inset-bottom, 0px);
   --sa-l: env(safe-area-inset-left, 0px);
@@ -177,6 +177,12 @@ textarea.campo { resize: none; min-height: 64px; }
   position: fixed; z-index: 10; bottom: var(--tab-b);
   left: calc(var(--sa-l) + 14px); right: calc(var(--sa-r) + 14px); max-width: 440px; margin: 0 auto;
   display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px; border-radius: 36px;
+  touch-action: none; -webkit-user-select: none; user-select: none;
+}
+/* il vetro sta su uno strato suo, dietro alle icone e alla lente: così quando la lente
+   si muove Safari non deve ridisegnare la sfocatura (era quello che la faceva sparire) */
+.tabs::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none;
   /* vetro: sfocatura forte, riflesso in alto, bordo di luce, ombra che lo stacca dal fondo */
   background: linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.04) 55%, rgba(255,255,255,.07));
   -webkit-backdrop-filter: blur(24px) saturate(190%) brightness(1.05); backdrop-filter: blur(24px) saturate(190%) brightness(1.05);
@@ -185,15 +191,15 @@ textarea.campo { resize: none; min-height: 64px; }
     inset 0 -1px 0 rgba(255,255,255,.08),
     inset 0 0 0 1px rgba(255,255,255,.10),
     0 12px 32px rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.35);
-  touch-action: none; -webkit-user-select: none; user-select: none;
+  -webkit-transform: translateZ(0); transform: translateZ(0);
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .tabs { background: rgba(38,41,48,.96); }
+  .tabs::before { background: rgba(38,41,48,.96); }
 }
-.tabs a { position: relative; z-index: 1; height: var(--tab-h); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+.tabs a { position: relative; z-index: 2; height: var(--tab-h); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   font-size: 11px; font-weight: 700; font-stretch: 85%; color: rgba(241,242,238,.62); text-decoration: none; touch-action: none;
   transition: color .25s, transform .25s var(--ease-out); -webkit-touch-callout: none; }
-.tabs svg { width: 25px; height: 25px; stroke: currentColor; fill: none; stroke-width: 2; transition: stroke .25s, transform .35s var(--ease-out); }
+.tabs svg { width: 25px; height: 25px; stroke: currentColor; fill: none; stroke-width: 2; transition: stroke .25s, transform .35s var(--ease-out); will-change: transform; }
 .tabs a[aria-current="page"] { color: var(--magnesite); }
 .tabs a[aria-current="page"] svg { stroke: var(--d15); transform: translateY(-1px) scale(1.06); }
 .tabs a:active svg { transform: scale(.9); }
@@ -202,16 +208,15 @@ textarea.campo { resize: none; min-height: 64px; }
 .tabs a.sopra svg { stroke: var(--d15); transform: scale(1.12); }
 
 /* la lente: una goccia di vetro più chiara che scorre sotto la sezione attiva */
-.lente { position: absolute; z-index: 0; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / 4);
-  transform: translateX(calc(var(--i, 0) * 100%)); pointer-events: none; }
+.lente { position: absolute; z-index: 1; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / 4);
+  transform: translateX(calc(var(--i, 0) * 100%)); pointer-events: none; will-change: transform; }
 .tabs.pronta .lente { transition: transform .55s cubic-bezier(.3, 1.35, .45, 1); }
-.tabs.trascino .lente { transition: none; }
 .lente::before { content: ""; position: absolute; inset: 0; border-radius: 30px;
   background: radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.22), rgba(255,255,255,.08) 60%, rgba(255,255,255,.12));
   box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 1px rgba(255,255,255,.12), inset 0 0 0 1px rgba(255,255,255,.14), 0 4px 14px rgba(0,0,0,.25);
-  transition: transform .3s var(--ease-out); }
+  transition: transform .3s var(--ease-out); will-change: transform; }
 .lente.muove::before { animation: goccia .55s cubic-bezier(.3, .9, .4, 1); }
-.tabs.trascino .lente::before { transform: scale(1.1, 1.06); background: radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.28), rgba(255,255,255,.1) 60%, rgba(255,255,255,.16)); }
+.tabs.trascino .lente::before { transform: scale(1.1, 1.06); }
 @keyframes goccia {
   0% { transform: scale(1, 1); }
   30% { transform: scale(1.28, .84); }
