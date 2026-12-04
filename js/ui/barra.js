@@ -74,9 +74,9 @@ function fine(e, annulla) {
   if (e.pointerId !== premuto) return;
   premuto = null;
   try { if (nav.hasPointerCapture(e.pointerId)) nav.releasePointerCapture(e.pointerId); } catch {}
+  if (fotogramma) { cancelAnimationFrame(fotogramma); fotogramma = 0; }
   if (!trascino) return;
   trascino = false; appenaTrascinato = !annulla;
-  if (fotogramma) { cancelAnimationFrame(fotogramma); fotogramma = 0; }
   nav.classList.remove('trascino');
   lente.style.transition = '';
   lente.style.transform = '';
@@ -87,8 +87,23 @@ function fine(e, annulla) {
   else gocciola();
   if (appenaTrascinato) setTimeout(() => { appenaTrascinato = false; }, 350);
 }
-nav.addEventListener('pointerup', (e) => fine(e, false));
-nav.addEventListener('pointercancel', (e) => fine(e, true));
+// il dito può essere alzato fuori dalla barra: si ascolta su tutta la finestra
+window.addEventListener('pointerup', (e) => fine(e, false), true);
+window.addEventListener('pointercancel', (e) => fine(e, true), true);
+nav.addEventListener('lostpointercapture', (e) => fine(e, true));
+
+// Su iPhone a volte il gesto finisce senza pointerup (iOS se lo prende): appena tutte le dita
+// sono alzate, se il trascinamento è ancora aperto lo si chiude, così la lente non resta a metà.
+window.addEventListener('touchend', (e) => {
+  if (e.touches.length || premuto === null) return;
+  const id = premuto;
+  setTimeout(() => { if (premuto === id) fine({ pointerId: id }, !trascino); }, 80);
+}, true);
+window.addEventListener('touchcancel', () => { if (premuto !== null) fine({ pointerId: premuto }, true); }, true);
+document.addEventListener('visibilitychange', () => { if (document.hidden && premuto !== null) fine({ pointerId: premuto }, true); });
+
+// il gesto che parte dalla barra è solo nostro: iOS non deve scorrere, rimbalzare o ingrandire la pagina
+nav.addEventListener('touchmove', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
 
 // dopo un trascinamento il click che segue non deve aprire il link toccato all'inizio
 nav.addEventListener('click', (e) => {

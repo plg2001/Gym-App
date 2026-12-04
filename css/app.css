@@ -219,7 +219,7 @@ textarea.campo { resize: none; min-height: 64px; }
 .tabs.trascino .lente::before { transform: scale(1.1, 1.06); }
 @keyframes goccia {
   0% { transform: scale(1, 1); }
-  30% { transform: scale(1.28, .84); }
+  30% { transform: scale(1.16, .88); }
   62% { transform: scale(.95, 1.05); }
   100% { transform: scale(1, 1); }
 }
