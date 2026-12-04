@@ -9,6 +9,10 @@ const lente = document.createElement('span');
 lente.className = 'lente';
 lente.setAttribute('aria-hidden', 'true');
 nav.prepend(lente);
+// Su iPhone tenere premuto e muovere un link lo "solleva" (trascina e rilascia di iOS): compare una copia
+// ingrandita della barra spostata, e l'app non riceve più il dito. Qui i link non si sollevano mai.
+for (const a of voci) a.setAttribute('draggable', 'false');
+nav.addEventListener('dragstart', (e) => e.preventDefault());
 
 let attuale = -1;
 
@@ -61,7 +65,6 @@ nav.addEventListener('pointermove', (e) => {
     if (Math.abs(e.clientX - inizioX) < 8) return;
     trascino = true;
     misura = misure();   // misurata una volta sola: niente ricalcoli durante il gesto
-    try { nav.setPointerCapture(e.pointerId); } catch {}
     lente.style.transition = 'none';
     nav.classList.add('trascino');
   }
@@ -73,7 +76,6 @@ nav.addEventListener('pointermove', (e) => {
 function fine(e, annulla) {
   if (e.pointerId !== premuto) return;
   premuto = null;
-  try { if (nav.hasPointerCapture(e.pointerId)) nav.releasePointerCapture(e.pointerId); } catch {}
   if (fotogramma) { cancelAnimationFrame(fotogramma); fotogramma = 0; }
   if (!trascino) return;
   trascino = false; appenaTrascinato = !annulla;
@@ -90,7 +92,6 @@ function fine(e, annulla) {
 // il dito può essere alzato fuori dalla barra: si ascolta su tutta la finestra
 window.addEventListener('pointerup', (e) => fine(e, false), true);
 window.addEventListener('pointercancel', (e) => fine(e, true), true);
-nav.addEventListener('lostpointercapture', (e) => fine(e, true));
 
 // Su iPhone a volte il gesto finisce senza pointerup (iOS se lo prende): appena tutte le dita
 // sono alzate, se il trascinamento è ancora aperto lo si chiude, così la lente non resta a metà.
