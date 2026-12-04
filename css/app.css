@@ -29,7 +29,8 @@
 
   --r: 6px;
   --ease-out: cubic-bezier(.2, .9, .2, 1);
-  --tab-h: 62px;
+  --tab-h: 58px;
+  --tab-b: max(12px, calc(var(--sa-b) - 6px));   /* la barra galleggia sopra la linea della home */
   --sa-t: env(safe-area-inset-top, 0px);
   --sa-b: env(safe-area-inset-bottom, 0px);
   --sa-l: env(safe-area-inset-left, 0px);
@@ -67,7 +68,7 @@ svg { display: block; }
 /* ---------- impaginazione ---------- */
 #app {
   min-height: 100dvh;
-  padding: calc(var(--sa-t) + 10px) calc(var(--sa-r) + 20px) calc(var(--tab-h) + var(--sa-b) + 24px) calc(var(--sa-l) + 20px);
+  padding: calc(var(--sa-t) + 10px) calc(var(--sa-r) + 20px) calc(var(--tab-h) + 12px + var(--tab-b) + 28px) calc(var(--sa-l) + 20px);
   max-width: 560px; margin: 0 auto;
   display: flex; flex-direction: column;
 }
@@ -171,19 +172,56 @@ textarea.campo { resize: none; min-height: 64px; }
 .banner { border-radius: 10px; padding: 16px; background: var(--gomma-2); position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 12px; }
 .banner::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--d15); }
 
-/* ---------- tab bar ---------- */
+/* ---------- barra in basso: vetro liquido ---------- */
 .tabs {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-  display: grid; grid-template-columns: repeat(4, 1fr);
-  padding: 6px calc(var(--sa-r) + 12px) var(--sa-b) calc(var(--sa-l) + 12px);
-  border-top: 1px solid var(--acciaio);
-  background: rgba(22,23,26,.88); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  position: fixed; z-index: 10; bottom: var(--tab-b);
+  left: calc(var(--sa-l) + 14px); right: calc(var(--sa-r) + 14px); max-width: 440px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px; border-radius: 36px;
+  /* vetro: sfocatura forte, riflesso in alto, bordo di luce, ombra che lo stacca dal fondo */
+  background: linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.04) 55%, rgba(255,255,255,.07));
+  -webkit-backdrop-filter: blur(24px) saturate(190%) brightness(1.05); backdrop-filter: blur(24px) saturate(190%) brightness(1.05);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.32),
+    inset 0 -1px 0 rgba(255,255,255,.08),
+    inset 0 0 0 1px rgba(255,255,255,.10),
+    0 12px 32px rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.35);
+  touch-action: none; -webkit-user-select: none; user-select: none;
 }
-.tabs a { height: var(--tab-h); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  font-size: 11px; font-weight: 700; font-stretch: 85%; color: var(--ferro); text-decoration: none; touch-action: manipulation; }
-.tabs svg { width: 26px; height: 26px; stroke: currentColor; fill: none; stroke-width: 2; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tabs { background: rgba(38,41,48,.96); }
+}
+.tabs a { position: relative; z-index: 1; height: var(--tab-h); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  font-size: 11px; font-weight: 700; font-stretch: 85%; color: rgba(241,242,238,.62); text-decoration: none; touch-action: none;
+  transition: color .25s, transform .25s var(--ease-out); -webkit-touch-callout: none; }
+.tabs svg { width: 25px; height: 25px; stroke: currentColor; fill: none; stroke-width: 2; transition: stroke .25s, transform .35s var(--ease-out); }
 .tabs a[aria-current="page"] { color: var(--magnesite); }
-.tabs a[aria-current="page"] svg { stroke: var(--d15); }
+.tabs a[aria-current="page"] svg { stroke: var(--d15); transform: translateY(-1px) scale(1.06); }
+.tabs a:active svg { transform: scale(.9); }
+.tabs.trascino a[aria-current="page"]:not(.sopra) svg { stroke: currentColor; transform: none; }
+.tabs a.sopra { color: var(--magnesite); }
+.tabs a.sopra svg { stroke: var(--d15); transform: scale(1.12); }
+
+/* la lente: una goccia di vetro più chiara che scorre sotto la sezione attiva */
+.lente { position: absolute; z-index: 0; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / 4);
+  transform: translateX(calc(var(--i, 0) * 100%)); pointer-events: none; }
+.tabs.pronta .lente { transition: transform .55s cubic-bezier(.3, 1.35, .45, 1); }
+.tabs.trascino .lente { transition: none; }
+.lente::before { content: ""; position: absolute; inset: 0; border-radius: 30px;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.22), rgba(255,255,255,.08) 60%, rgba(255,255,255,.12));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 1px rgba(255,255,255,.12), inset 0 0 0 1px rgba(255,255,255,.14), 0 4px 14px rgba(0,0,0,.25);
+  transition: transform .3s var(--ease-out); }
+.lente.muove::before { animation: goccia .55s cubic-bezier(.3, .9, .4, 1); }
+.tabs.trascino .lente::before { transform: scale(1.1, 1.06); background: radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.28), rgba(255,255,255,.1) 60%, rgba(255,255,255,.16)); }
+@keyframes goccia {
+  0% { transform: scale(1, 1); }
+  30% { transform: scale(1.28, .84); }
+  62% { transform: scale(.95, 1.05); }
+  100% { transform: scale(1, 1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tabs.pronta .lente, .lente::before, .tabs a, .tabs svg { transition: none; }
+  .lente.muove::before { animation: none; }
+}
 
 /* ---------- foglio dal basso e avvisi ---------- */
 .velo { position: fixed; inset: 0; z-index: 40; background: rgba(10,11,13,.6); display: flex; align-items: flex-end; justify-content: center;
@@ -197,7 +235,7 @@ textarea.campo { resize: none; min-height: 64px; }
 @keyframes velo { from { opacity: 0; } }
 @keyframes sali { from { transform: translateY(100%); } }
 
-.toast { position: fixed; z-index: 50; left: 50%; bottom: calc(var(--tab-h) + var(--sa-b) + 18px); transform: translateX(-50%);
+.toast { position: fixed; z-index: 50; left: 50%; bottom: calc(var(--tab-h) + 12px + var(--tab-b) + 14px); transform: translateX(-50%);
   max-width: calc(100% - 32px); display: flex; align-items: center; gap: 14px;
   background: var(--magnesite); color: var(--gomma); border-radius: 10px; padding: 12px 16px; font-weight: 700; font-size: 15px;
   box-shadow: 0 10px 30px rgba(0,0,0,.4); animation: toast .25s var(--ease-out); }
