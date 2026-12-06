@@ -539,3 +539,10 @@ textarea.campo { resize: none; min-height: 64px; }
   .peso-v.lungo { font-size: 16px; font-stretch: 90%; }
   .ob-num b { font-size: 42px; }
 }
+
+/* barra posizionata dal JS sullo schermo vero (vedi js/ui/barra.js) */
+.tabs { transition: opacity .2s, transform .25s var(--ease-out); }
+.tabs.nascosta { opacity: 0; transform: translateY(24px); pointer-events: none; }
+.barra-calcolata .toast { top: calc(var(--barra-y) - 14px); bottom: auto; transform: translate(-50%, -100%); }
+@keyframes toast-su { from { opacity: 0; transform: translate(-50%, calc(-100% + 10px)); } }
+.barra-calcolata .toast { animation-name: toast-su; }
