@@ -1,7 +1,6 @@
 // Avvio dell'app e router a hash.
 import { getInCorso } from './db.js';
 import { caricaImpostazioni } from './stato.js';
-import { aggiornaBarra } from './ui/barra.js';
 
 const ROTTE = [
   [/^#\/allena$/, 'allena', 'allena'],
@@ -45,7 +44,6 @@ async function mostra() {
   document.querySelectorAll('.tabs a').forEach(a => {
     if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
-  aggiornaBarra(tab);
 
   const mia = ++generazione;
   try { pulizia?.(); } catch {}

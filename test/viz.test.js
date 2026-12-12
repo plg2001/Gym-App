@@ -17,6 +17,16 @@ test('etichetta non caricabile', () => eq(etichettaDischi(83, 20), 'Per lato 25 
 test('etichetta solo bilanciere', () => eq(etichettaDischi(20, 20), 'Solo bilanciere'));
 test('etichetta sotto il peso asta', () => eq(etichettaDischi(10, 20), 'Meno del bilanciere da 20 kg'));
 test('manubri mostrano il kg', () => match(svgManubri(22), />22</));
+test('manubri: la posizione non sta sul gruppo animato (su iPhone l\'animazione la cancella)', () => {
+  const s = svgManubri(22);
+  eq(conta(s, /class="pl"/g), 2);
+  eq(conta(s, /<[^>]*class="pl"[^>]*transform=/g), 0);
+});
+test('manubri centrati nel disegno', () => {
+  const s = svgManubri(22), L = Number(s.match(/viewBox="0 0 (\d+)/)[1]);
+  const x = [...s.matchAll(/translate\(([\d.]+)/g)].map(m => Number(m[1]));
+  eq(x[0], L - (x[1] + 120 * 1.05));   // stesso margine a sinistra e a destra
+});
 test('pacco: perno alla piastra 10 per 47,5', () => match(svgPacco(47.5), /data-perno="10"/));
 test('pacco oltre 12 piastre: scala il passo', () => match(svgPacco(150), /data-perno="12"/));
 test('svgCarico corpo libero: null', () => eq(svgCarico('corpo', 0, imp), null));

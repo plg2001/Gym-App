@@ -8,7 +8,7 @@ Pierluca si allena con una scheda su carta (PDF della palestra) e oggi segna i c
 
 - segua la scheda attiva, giorno per giorno;
 - gli faccia segnare kg e ripetizioni di ogni serie **in pochi tocchi, con una mano, sudato, tra una serie e l'altra**;
-- gli mostri accanto a ogni serie cosa ha fatto l'ultima volta e **lo spinga a salire** (proposta automatica +salto di peso);
+- gli mostri accanto a ogni serie cosa ha fatto l'ultima volta e gli riproponga lo stesso peso (ad aumentare decide l'utente);
 - mostri i progressi (grafico settimanale, record, storico);
 - **non perda mai lo storico**;
 - abbia un aspetto che faccia dire "wow" a chi la vede in palestra.
@@ -58,7 +58,7 @@ Scelta: **A**, decisa da Claude (l'utente ha delegato le scelte tecniche). Pubbl
 
 ## 5. Decisioni prese con l'utente
 
-1. **Precompilazione con proposta di salire**: se l'ultima volta tutte le serie previste di quell'esercizio sono state fatte con ripetizioni ≥ target, il kg proposto è `ultimo kg + salto di peso` con etichetta "Proposto +2,5"; altrimenti si ripropone lo stesso carico, serie per serie.
+1. **Precompilazione con il peso dell'ultima volta**: si ripropone sempre lo stesso carico registrato nell'ultimo allenamento, serie per serie; se vuole salire lo aumenta l'utente *(cambiato il 2026-12-12: prima proponeva +salto)*.
 2. **Una scheda attiva + archivio**. Creare/attivare una nuova scheda archivia la precedente (consultabile e riattivabile).
 3. **Lo storico appartiene all'esercizio, non alla scheda**: l'identità è il nome normalizzato. Scrivendo un nome l'app suggerisce gli esercizi già fatti per evitare doppioni.
 4. **Allenamento**: un esercizio per schermata in ordine, barra in alto per saltare a qualsiasi esercizio, aggiunta di un esercizio "solo per oggi", aggiunta/rimozione serie "solo per oggi", ripresa automatica se l'app viene chiusa a metà.
@@ -194,7 +194,7 @@ Gli allenamenti copiano nome/attrezzo/target: lo storico non dipende dalle modif
 
 **Regole di calcolo**
 - *Ultima volta*: l'allenamento `finito` più recente che contiene la stessa chiave.
-- *Proposta*: se nell'ultima volta tutte le serie target sono fatte con `rip ≥ ripetizioni` → kg di ogni serie = kg della **stessa serie** dell'ultima volta + salto (così le serie a piramide restano a piramide); altrimenti kg della stessa serie dell'ultima volta (o dell'ultima serie disponibile). *(scelta di Claude)* Ripetizioni proposte = target. Nessuno storico → kg vuoto e focus sul tastierino alla prima serie. Corpo libero: si propone il target di ripetizioni; kg 0.
+- *Proposta*: kg di ogni serie = kg della **stessa serie** dell'ultima volta (o dell'ultima serie disponibile), senza aumenti automatici. Ripetizioni proposte = target. Nessuno storico → kg vuoto e focus sul tastierino alla prima serie. Corpo libero: si propone il target di ripetizioni; kg 0.
 - *Record*: kg più alto con almeno 1 ripetizione; a parità, più ripetizioni. Corpo libero: più ripetizioni (con zavorra più alta a parità).
 - *Massimale stimato*: Epley `kg × (1 + rip/30)`, migliore serie.
 - *Grafico settimanale*: settimane ISO; Carico massimo = kg max della settimana; Volume = Σ kg×rip; Massimale = max Epley.

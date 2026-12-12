@@ -1,4 +1,4 @@
-// Allenamento in corso: una serie alla volta, proposta di salita, luci dei giudici, riepilogo.
+// Allenamento in corso: una serie alla volta, carichi dell'ultima volta, luci dei giudici, riepilogo.
 import { h, svg, vai, conferma, menu, foglio, avviso, icona } from './dom.js';
 import * as db from '../db.js';
 import { alUscire } from '../app.js';
@@ -17,7 +17,7 @@ function esercizioDaScheda(e, allenamenti, soloOggi = false) {
     chiave, nome: e.nome, attrezzo: e.attrezzo,
     target: { serie: e.serie, ripetizioni: e.ripetizioni, tipoRip: e.tipoRip },
     perLato: !!e.perLato, salto: e.salto, note: e.note ?? '', soloOggi,
-    salita: p.salita, ultima: ult?.serie ?? null,
+    ultima: ult?.serie ?? null,
     serie: p.serie.map(s => ({ kg: s.kg, rip: s.rip, fatta: false, proposto: s.kg })),
   };
 }
@@ -209,8 +209,7 @@ export async function render(root) {
       const ult = e.ultima?.[0];
       if (ult && kg != null) {
         const d = Math.round((kg - ult.kg) * 100) / 100;
-        const proposto = e.salita && !fatto && e.serie.every(x => x.kg === x.proposto);
-        delta.textContent = proposto ? `Proposto +${fmtKg(e.salto)}` : d > 0 ? `+${fmtKg(d)} kg` : d < 0 ? `−${fmtKg(-d)} kg` : "Come l'ultima volta";
+        delta.textContent = d > 0 ? `+${fmtKg(d)} kg` : d < 0 ? `−${fmtKg(-d)} kg` : "Come l'ultima volta";
         delta.className = 't-s ' + (d > 0 ? 'su' : d < 0 ? 'giu' : '');
       } else delta.textContent = '';
       righe.replaceChildren(...e.serie.map(rigaSerie));

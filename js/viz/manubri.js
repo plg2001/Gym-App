@@ -4,7 +4,8 @@ import { fmtKg } from '../logica/formati.js';
 function manubrio(x, y, kg, scala) {
   const w = 120 * scala, h = 46 * scala;
   const tw = 20 * scala, ex = 12 * scala;
-  let s = `<g class="pl" transform="translate(${x} ${y})">`;
+  // posizione e animazione su due gruppi diversi: su iPhone l'animazione (transform CSS) cancella il translate
+  let s = `<g transform="translate(${x} ${y})"><g class="pl">`;
   s += `<rect x="${tw + ex}" y="${h / 2 - 4 * scala}" width="${w - 2 * (tw + ex)}" height="${8 * scala}" rx="${2 * scala}" fill="#9aa0a8"/>`;
   for (const lato of [0, 1]) {
     const bx = lato ? w - tw - ex : ex;
@@ -13,7 +14,7 @@ function manubrio(x, y, kg, scala) {
     s += `<rect x="${bx + 3 * scala}" y="${4 * scala}" width="${3 * scala}" height="${h - 8 * scala}" rx="1" fill="#fff" opacity=".12"/>`;
   }
   s += `<text x="${w / 2}" y="${h / 2 - 9 * scala}" text-anchor="middle" font-size="${15 * scala}" font-weight="900" fill="#F1F2EE" style="font-stretch:125%">${fmtKg(kg)}</text>`;
-  return s + '</g>';
+  return s + '</g></g>';
 }
 
 export function svgManubri(kg) {

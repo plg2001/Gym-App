@@ -13,28 +13,28 @@ const all = [
 
 const esScheda = (o = {}) => ({ serie: 3, ripetizioni: 8, tipoRip: 'fisse', salto: 2.5, attrezzo: 'bilanciere', ...o });
 
-test('proposta sale serie per serie se tutte al target', () => {
-  deq(proposta({ serie: [s(60, 8), s(65, 8), s(70, 8)] }, esScheda()),
-    { serie: [{ kg: 62.5, rip: 8 }, { kg: 67.5, rip: 8 }, { kg: 72.5, rip: 8 }], salita: true });
+test('proposta ripete il peso dell\'ultima volta, serie per serie, anche se tutte al target', () => {
+  deq(proposta({ serie: [s(60, 8), s(65, 8), s(70, 10)] }, esScheda()),
+    { serie: [{ kg: 60, rip: 8 }, { kg: 65, rip: 8 }, { kg: 70, rip: 8 }] });
 });
 test('proposta resta se una serie sotto target', () => {
   const p = proposta({ serie: [s(80, 8), s(80, 7), s(80, 6)] }, esScheda({ attrezzo: 'macchina' }));
-  deq(p.serie.map(x => x.kg), [80, 80, 80]); eq(p.salita, false);
+  deq(p.serie.map(x => x.kg), [80, 80, 80]);
 });
-test('proposta con meno serie fatte usa l\'ultima disponibile e non sale', () => {
+test('proposta con meno serie fatte usa l\'ultima disponibile', () => {
   deq(proposta({ serie: [s(50, 8)] }, esScheda({ salto: 5, attrezzo: 'macchina' })),
-    { serie: [{ kg: 50, rip: 8 }, { kg: 50, rip: 8 }, { kg: 50, rip: 8 }], salita: false });
+    { serie: [{ kg: 50, rip: 8 }, { kg: 50, rip: 8 }, { kg: 50, rip: 8 }] });
 });
 test('proposta senza storico: kg vuoto', () => {
   deq(proposta(null, esScheda({ attrezzo: 'manubri' })),
-    { serie: [{ kg: null, rip: 8 }, { kg: null, rip: 8 }, { kg: null, rip: 8 }], salita: false });
+    { serie: [{ kg: null, rip: 8 }, { kg: null, rip: 8 }, { kg: null, rip: 8 }] });
 });
 test('proposta corpo libero max: ripetizioni target, kg 0', () => {
   deq(proposta(null, esScheda({ ripetizioni: 10, tipoRip: 'max', attrezzo: 'corpo' })).serie[0], { kg: 0, rip: 10 });
 });
-test('proposta corpo libero con storico: tiene la zavorra, non sale', () => {
+test('proposta corpo libero con storico: tiene la zavorra', () => {
   const p = proposta({ serie: [s(5, 10), s(5, 10), s(5, 10)] }, esScheda({ ripetizioni: 10, tipoRip: 'max', attrezzo: 'corpo' }));
-  deq(p.serie[0], { kg: 5, rip: 10 }); eq(p.salita, false);
+  deq(p.serie[0], { kg: 5, rip: 10 });
 });
 test('ultimaVolta ignora allenamento in corso e serie non fatte', () => {
   const u = ultimaVolta(all, 'panca');

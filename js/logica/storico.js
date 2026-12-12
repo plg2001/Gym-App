@@ -26,18 +26,16 @@ export function ultimaVolta(allenamenti, chiave) {
   return { data, serie, target };
 }
 
+// Carichi di partenza: sempre quelli registrati l'ultima volta, serie per serie. Ad aumentare decide chi si allena.
 export function proposta(ultima, es) {
   const n = es.serie;
   const corpo = es.attrezzo === 'corpo';
   if (!ultima || !ultima.serie.length) {
-    return { serie: Array.from({ length: n }, () => ({ kg: corpo ? 0 : null, rip: es.ripetizioni })), salita: false };
+    return { serie: Array.from({ length: n }, () => ({ kg: corpo ? 0 : null, rip: es.ripetizioni })) };
   }
-  const salita = !corpo && ultima.serie.length >= n && ultima.serie.slice(0, n).every(s => s.rip >= es.ripetizioni);
-  const serie = Array.from({ length: n }, (_, i) => {
-    const base = (ultima.serie[i] ?? ultima.serie.at(-1)).kg;
-    return { kg: Math.round((base + (salita ? es.salto : 0)) * 100) / 100, rip: es.ripetizioni };
-  });
-  return { serie, salita };
+  return {
+    serie: Array.from({ length: n }, (_, i) => ({ kg: (ultima.serie[i] ?? ultima.serie.at(-1)).kg, rip: es.ripetizioni })),
+  };
 }
 
 export function record(allenamenti, chiave, attrezzo) {
