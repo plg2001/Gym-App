@@ -13,7 +13,7 @@ function sessioni(allenamenti, chiave) {
     for (const e of a.esercizi) {
       if (e.chiave !== chiave) continue;
       const serie = serieFatte(e);
-      if (serie.length) out.push({ data: a.inizio, serie, target: e.target, attrezzo: e.attrezzo, nome: e.nome });
+      if (serie.length) out.push({ data: a.inizio, serie, target: e.target, attrezzo: e.attrezzo, nome: e.nome, prossima: e.prossima ?? null, appunto: e.appunto ?? '' });
     }
   }
   return out;
@@ -22,8 +22,8 @@ function sessioni(allenamenti, chiave) {
 export function ultimaVolta(allenamenti, chiave) {
   const s = sessioni(allenamenti, chiave);
   if (!s.length) return null;
-  const { data, serie, target } = s.at(-1);
-  return { data, serie, target };
+  const { data, serie, target, prossima, appunto } = s.at(-1);
+  return { data, serie, target, prossima, appunto };
 }
 
 // Carichi di partenza: sempre quelli registrati l'ultima volta, serie per serie. Ad aumentare decide chi si allena.

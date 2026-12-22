@@ -194,6 +194,7 @@ Gli allenamenti copiano nome/attrezzo/target: lo storico non dipende dalle modif
 
 **Regole di calcolo**
 - *Ultima volta*: l'allenamento `finito` più recente che contiene la stessa chiave.
+- *Per la prossima volta*: in allenamento ogni esercizio ha due spunte che si escludono (`prossima`: "meglio" = Puoi fare di meglio, "resta" = Tieniti su questo peso) e una nota libera (`appunto`). Al successivo allenamento con lo stesso esercizio compaiono in alto; valgono solo quelle dell'ultima sessione e non cambiano i kg proposti.
 - *Proposta*: kg di ogni serie = kg della **stessa serie** dell'ultima volta (o dell'ultima serie disponibile), senza aumenti automatici. Ripetizioni proposte = target. Nessuno storico → kg vuoto e focus sul tastierino alla prima serie. Corpo libero: si propone il target di ripetizioni; kg 0.
 - *Record*: kg più alto con almeno 1 ripetizione; a parità, più ripetizioni. Corpo libero: più ripetizioni (con zavorra più alta a parità).
 - *Massimale stimato*: Epley `kg × (1 + rip/30)`, migliore serie.

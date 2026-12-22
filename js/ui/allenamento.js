@@ -8,6 +8,9 @@ import { chiaveEsercizio, fmtKg, parseKg } from '../logica/formati.js';
 import { svgCarico } from '../viz/carico.js';
 import { segmentato, stepper, ATTREZZI } from './controlli.js';
 
+// Promemoria per la volta dopo: al massimo uno dei due, più un appunto libero.
+const PROSSIMA = { meglio: 'Puoi fare di meglio', resta: 'Tieniti su questo peso' };
+
 /* ---------- creazione ---------- */
 function esercizioDaScheda(e, allenamenti, soloOggi = false) {
   const chiave = chiaveEsercizio(e.nome);
@@ -18,6 +21,8 @@ function esercizioDaScheda(e, allenamenti, soloOggi = false) {
     target: { serie: e.serie, ripetizioni: e.ripetizioni, tipoRip: e.tipoRip },
     perLato: !!e.perLato, salto: e.salto, note: e.note ?? '', soloOggi,
     ultima: ult?.serie ?? null,
+    consiglio: ult ? { prossima: ult.prossima, appunto: ult.appunto } : null,   // lasciato l'ultima volta
+    prossima: null, appunto: '',                                                // da lasciare per la prossima
     serie: p.serie.map(s => ({ kg: s.kg, rip: s.rip, fatta: false, proposto: s.kg })),
   };
 }
@@ -142,7 +147,7 @@ export async function render(root) {
     if (e.note) nodi.push(h('p', { class: 't-s nota' }, e.note));
 
     if (tutto && !correggi) nodi.push(pannelloFinale());
-    else nodi.push(pannelloEsercizio(e, iEs));
+    else nodi.push(consiglio(e), pannelloEsercizio(e, iEs));
 
     // prossimo esercizio
     const succ = a.esercizi.findIndex((x, i) => i > iEs && !completato(x));
@@ -150,7 +155,7 @@ export async function render(root) {
       nodi.push(h('button', { class: 'prossimo', onclick: () => { a.esercizioCorrente = succ; correggi = false; salva(); disegna(); } },
         h('span', { class: 'cresci' }, h('span', { class: 't-s' }, 'Poi'), ' ', h('b', {}, a.esercizi[succ].nome)), h('span', { class: 'chev' }, '›')));
     }
-    return nodi;
+    return nodi.filter(Boolean);
   }
 
   // Serie e ripetizioni da fare, in grande
@@ -163,6 +168,31 @@ export async function render(root) {
       h('div', { class: 'ob-tag' },
         e.perLato ? h('span', {}, 'per lato') : null,
         e.soloOggi ? h('span', {}, 'solo oggi') : null));
+  }
+
+  // Quello che ti sei lasciato scritto l'ultima volta
+  function consiglio(e) {
+    const { prossima, appunto } = e.consiglio ?? {};
+    if (!PROSSIMA[prossima] && !appunto) return null;
+    return h('div', { class: 'consiglio' + (PROSSIMA[prossima] ? ' ' + prossima : '') },
+      h('span', { class: 't-s' }, "Dall'ultima volta"),
+      PROSSIMA[prossima] ? h('b', {}, PROSSIMA[prossima]) : null,
+      appunto ? h('p', {}, appunto) : null);
+  }
+
+  // Due spunte (una esclude l'altra) e una nota libera, per la prossima volta
+  function perLaProssima(e) {
+    const spunte = Object.entries(PROSSIMA).map(([valore, testo]) =>
+      h('button', { class: 'spunta', role: 'checkbox', 'aria-checked': String(e.prossima === valore), onclick: () => {
+        e.prossima = e.prossima === valore ? null : valore;
+        spunte.forEach((b, i) => b.setAttribute('aria-checked', String(Object.keys(PROSSIMA)[i] === e.prossima)));
+        salva();
+      } }, h('span', { class: 'casella', 'aria-hidden': 'true' }, icona('spunta')), h('span', {}, testo)));
+    return h('div', { class: 'per-prossima', role: 'group', 'aria-label': 'Per la prossima volta' },
+      h('span', { class: 't-m' }, 'Per la prossima volta'),
+      h('div', { class: 'spunte' }, spunte),
+      h('textarea', { class: 'campo', rows: 2, maxlength: 300, 'aria-label': 'Nota per la prossima volta', placeholder: 'Scrivi una nota (facoltativa)',
+        oninput: ev => { e.appunto = ev.target.value; salva(); } }, e.appunto ?? ''));
   }
 
   // Tastierino numerico al posto di un pulsante: alla chiusura chiama fatto(numero | null, nonValido).
@@ -265,6 +295,7 @@ export async function render(root) {
       h('div', { class: 'riga viz-meta' }, h('span', { class: 'cresci' }, etichetta), delta),
       h('div', { class: 'testa-righe', 'aria-hidden': 'true' }, h('span', {}, 'Serie'), h('span', {}, 'kg'), h('span', {}, 'Ripetizioni')),
       righe,
+      perLaProssima(e),
       h('button', { class: 'btn btn-main largo serie-fatta', onclick: async (ev) => {
         if (kgNonValido) { kgNonValido = false; avviso('Controlla i kg: il numero scritto non era valido'); return; }
         if (e.serie.some(x => x.kg == null && x.rip > 0)) { avviso("Scrivi i kg prima di chiudere l'esercizio"); pulsKg.click(); return; }
@@ -361,7 +392,7 @@ export async function render(root) {
     }))) return;
 
     const prima = storico;
-    a.esercizi = a.esercizi.map(e => ({ ...e, serie: e.serie.filter(s => s.fatta).map(({ proposto, ...s }) => s) })).filter(e => e.serie.length);
+    a.esercizi = a.esercizi.map(({ consiglio, ...e }) => ({ ...e, appunto: (e.appunto ?? '').trim(), serie: e.serie.filter(s => s.fatta).map(({ proposto, ...s }) => s) })).filter(e => e.serie.length);
     a.stato = 'finito'; a.fine = new Date().toISOString();
     await salva();
     clearInterval(orologio); rilascia();

@@ -40,6 +40,14 @@ test('ultimaVolta ignora allenamento in corso e serie non fatte', () => {
   const u = ultimaVolta(all, 'panca');
   eq(u.data, '2026-11-11T18:00:00'); deq(u.serie, [{ kg: 85, rip: 3 }, { kg: 82.5, rip: 8 }]);
 });
+test('ultimaVolta riporta spunta e nota solo dell\'ultima sessione', () => {
+  const fin = (inizio, extra) => ({ stato: 'finito', inizio, esercizi: [es('Panca', [s(80, 8)], extra)] });
+  const uno = fin('2026-11-02', { prossima: 'meglio', appunto: 'Prova 82,5' });
+  const u = ultimaVolta([uno], 'panca');
+  deq([u.prossima, u.appunto], ['meglio', 'Prova 82,5']);
+  const dopo = ultimaVolta([uno, fin('2026-11-09')], 'panca');   // allenamenti senza spunte né nota, anche vecchi
+  deq([dopo.prossima, dopo.appunto], [null, '']);
+});
 test('ultimaVolta senza storico', () => eq(ultimaVolta(all, 'squat'), null));
 test('record: kg piu alto', () => deq(record(all, 'panca', 'bilanciere'), { kg: 87.5, rip: 3, data: '2026-11-09T18:00:00' }));
 test('record a parita di kg: piu ripetizioni', () => {
